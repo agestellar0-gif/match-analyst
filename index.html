@@ -232,6 +232,26 @@ td:first-child,th:first-child{text-align:left}
 <div class="scroll" id="teams"></div>
 </details>
 
+<details class="fold" id="historicalOddsSection"><summary><h3>Archivio quote bookmaker storiche · import CSV</h3></summary>
+<p>Importa i CSV Serie A di Football-Data (I1). Per includere anche il 2018/19, carica prima il relativo CSV nella sezione iniziale “Aggiorna con CSV di football-data.co.uk”: così aggiungi risultati e squadre al database. Poi importa qui i CSV quote. Il modulo abbina data e squadre, usa le quote di chiusura quando presenti (colonne con suffisso C) e altrimenti le quote pre-chiusura. Infine esegui il backtest cronologico qui sopra e calcola il ROI.</p>
+<p><a href="https://www.football-data.co.uk/italym.php" target="_blank" rel="noopener">Apri archivio CSV Serie A Football-Data</a></p>
+<label>Seleziona i CSV I1 delle stagioni da analizzare (selezione multipla)<input id="histOddsFiles" type="file" accept=".csv,text/csv" multiple></label>
+<p id="histOddsQueue" class="mut" aria-live="polite">File in attesa: 0. Tocca Scegli file e seleziona i CSV da importare.</p>
+<div class="row"><button type="button" id="histOddsImport">Importa tutti i CSV aggiunti</button><button type="button" id="histOddsClear">Azzera archivio importato</button><button type="button" id="histOddsCalc">Calcola ROI storico</button><button type="button" id="histOddsExport">Esporta archivio abbinato CSV</button></div>
+<p id="histOddsStatus" class="mut">Nessun CSV storico importato.</p>
+<div class="panel" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px">
+<h3>Filtri e controlli ROI · V10</h3>
+<div class="row">
+<label>Periodo<select id="roiSeasonFilter"><option value="complete" selected>8 stagioni complete · 2018/19–2025/26</option><option value="holdout">Solo 2026/27 · holdout</option><option value="all">Tutte le stagioni importate</option></select></label>
+<label>Campione minimo per classifica<select id="roiMinBets"><option value="1">1 scommessa (esplorativo)</option><option value="10">10 scommesse</option><option value="30" selected>30 scommesse</option><option value="50">50 scommesse</option><option value="100">100 scommesse</option></select></label>
+</div>
+<p class="mut">Il filtro del campione minimo agisce sulle righe della classifica, non elimina le puntate dal calcolo aggregato. Il riepilogo distingue tutte le puntate bookmaker dal portafoglio simulato con una sola quota migliore per partita e mercato.</p>
+<p class="mut"><b>V10 · contesto storico:</b> il backtest separa epoche IFAB e periodi COVID/pubblico nella diagnostica. Le etichette sono descrittive; non vengono applicati aggiustamenti causali arbitrari. Le previsioni sono walk-forward con parametri fissati ex ante.</p>
+</div>
+<div id="histOddsOut"></div>
+<p class="mut">Il ROI storico qui calcolato riguarda 1X2 e Over/Under 2.5, i mercati per cui il CSV fornisce quote bookmaker confrontabili. Non sono presenti quote storiche standardizzate per tiri, falli, cartellini e corner. La validazione V10 usa iperparametri fissati ex ante e aggiornamento walk-forward; resta comunque un backtest retrospettivo sul database disponibile, non una prova prospettica né una garanzia di rendimento.</p>
+</details>
+
 <script>
 const $=id=>document.getElementById(id);
 const KEY='serieA_v1';
@@ -1763,25 +1783,7 @@ if(Q.auto&&Q.key&&Date.now()-Q.at>6*36e5)qUpdate();
 </script>
 
 
-<details class="fold" id="historicalOddsSection"><summary><h3>Archivio quote bookmaker storiche · import CSV</h3></summary>
-<p>Importa i CSV Serie A di Football-Data (I1). Per includere anche il 2018/19, carica prima il relativo CSV nella sezione iniziale “Aggiorna con CSV di football-data.co.uk”: così aggiungi risultati e squadre al database. Poi importa qui i CSV quote. Il modulo abbina data e squadre, usa le quote di chiusura quando presenti (colonne con suffisso C) e altrimenti le quote pre-chiusura. Infine esegui il backtest cronologico qui sopra e calcola il ROI.</p>
-<p><a href="https://www.football-data.co.uk/italym.php" target="_blank" rel="noopener">Apri archivio CSV Serie A Football-Data</a></p>
-<label>Seleziona i CSV I1 delle stagioni da analizzare (selezione multipla)<input id="histOddsFiles" type="file" accept=".csv,text/csv" multiple></label>
-<p id="histOddsQueue" class="mut" aria-live="polite">File in attesa: 0. Tocca Scegli file e seleziona i CSV da importare.</p>
-<div class="row"><button type="button" id="histOddsImport">Importa tutti i CSV aggiunti</button><button type="button" id="histOddsClear">Azzera archivio importato</button><button type="button" id="histOddsCalc">Calcola ROI storico</button><button type="button" id="histOddsExport">Esporta archivio abbinato CSV</button></div>
-<p id="histOddsStatus" class="mut">Nessun CSV storico importato.</p>
-<div class="panel" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px">
-<h3>Filtri e controlli ROI · V10</h3>
-<div class="row">
-<label>Periodo<select id="roiSeasonFilter"><option value="complete" selected>8 stagioni complete · 2018/19–2025/26</option><option value="holdout">Solo 2026/27 · holdout</option><option value="all">Tutte le stagioni importate</option></select></label>
-<label>Campione minimo per classifica<select id="roiMinBets"><option value="1">1 scommessa (esplorativo)</option><option value="10">10 scommesse</option><option value="30" selected>30 scommesse</option><option value="50">50 scommesse</option><option value="100">100 scommesse</option></select></label>
-</div>
-<p class="mut">Il filtro del campione minimo agisce sulle righe della classifica, non elimina le puntate dal calcolo aggregato. Il riepilogo distingue tutte le puntate bookmaker dal portafoglio simulato con una sola quota migliore per partita e mercato.</p>
-<p class="mut"><b>V10 · contesto storico:</b> il backtest separa epoche IFAB e periodi COVID/pubblico nella diagnostica. Le etichette sono descrittive; non vengono applicati aggiustamenti causali arbitrari. Le previsioni sono walk-forward con parametri fissati ex ante.</p>
-</div>
-<div id="histOddsOut"></div>
-<p class="mut">Il ROI storico qui calcolato riguarda 1X2 e Over/Under 2.5, i mercati per cui il CSV fornisce quote bookmaker confrontabili. Non sono presenti quote storiche standardizzate per tiri, falli, cartellini e corner. La validazione V10 usa iperparametri fissati ex ante e aggiornamento walk-forward; resta comunque un backtest retrospettivo sul database disponibile, non una prova prospettica né una garanzia di rendimento.</p>
-</details>
+
 
 </body>
 </html>
