@@ -115,6 +115,7 @@ td:first-child,th:first-child{text-align:left}
 <summary><h2>Dati</h2><span id="dataBadge" class="mut"></span></summary>
 <div class="row">
 <label>Aggiorna con CSV di football-data.co.uk<input type="file" id="files" accept=".csv" multiple></label>
+<button type="button" id="exportMatchArchive">Esporta archivio partite CSV</button>
 <button id="clear">Ripristina base inclusa</button>
 </div>
 <p id="status" class="mut"></p>
@@ -172,7 +173,7 @@ td:first-child,th:first-child{text-align:left}
 <div class="row"><button type="button" id="runBacktest">Esegui backtest su tutti i dati</button><button type="button" id="exportBacktest" disabled>Esporta previsioni backtest CSV</button><span id="btStatus" class="mut">Non ancora eseguito.</span></div>
 <div id="btOut"></div>
 <details class="fold" id="eventAuditSection"><summary><h3>Audit affidabilità statistiche · partita per partita</h3><span class="mut">Previsioni vs dati reali</span></summary>
-<p>Audit walk-forward del nucleo statistico automatico: confronta tiri, tiri in porta, falli, gialli e corner con i valori reali del database, usando solo partite precedenti alla data analizzata. Include attacco/concessioni, decadimento, shrinkage, forma recente e H2H; nessuna correzione verso la media generale della Serie A. Non ricostruisce assenze, riposo/fatica o arbitro scelti manualmente nella singola schermata: questi fattori non sono registrati storicamente per tutte le partite. Esporta valori previsti/reali e metriche per mercato e stagione.</p>
+<p>Audit walk-forward sull'intero storico disponibile: confronta tiri, tiri in porta, falli, gialli e corner con i valori reali del database, usando solo partite precedenti alla data analizzata. Include attacco/concessioni, decadimento, shrinkage, forma recente e H2H; nessuna correzione verso la media generale della Serie A. Non ricostruisce assenze, riposo/fatica o arbitro scelti manualmente nella singola schermata: questi fattori non sono registrati storicamente per tutte le partite. Esporta valori previsti/reali e metriche per mercato e stagione.</p>
 <div class="row"><button type="button" id="runEventAudit">Esegui audit statistiche</button><button type="button" id="exportEventAudit" disabled>Esporta CSV partita per partita</button><button type="button" id="exportEventMetrics" disabled>Esporta metriche riepilogative</button><span id="eventAuditStatus" class="mut">Non ancora eseguito.</span></div>
 <div id="eventAuditOut"></div>
 </details>
@@ -1079,7 +1080,6 @@ function runEventAudit(){
       const rows=[];let skipped=0;
       const weights={HS:0,HC:0,HST:.20,HF:.45,HY:.30};
       for(const m of data){
-        if(m.Date<'2024-08-01')continue;
         for(const z of markets){
           const ah=Number(m[z.keyH]),aa=Number(m[z.keyA]);
           if(m[z.keyH]==null||m[z.keyA]==null||m[z.keyH]===''||m[z.keyA]===''||!Number.isFinite(ah)||!Number.isFinite(aa)){skipped++;continue;}
@@ -1111,12 +1111,20 @@ function runEventAudit(){
       for(const market of groups){const a=rows.filter(r=>r.market===market);metrics.push(summarize(a,market,'Tutte'));for(const season of [...new Set(a.map(r=>r.season))].sort())metrics.push(summarize(a.filter(r=>r.season===season),market,season));}
       EVENT_AUDIT_ROWS=rows;EVENT_AUDIT_METRICS=metrics;
       const overall=metrics.filter(x=>x.stagione==='Tutte');
-      out.innerHTML=`<p><b>Partite/mercato valutate:</b> ${rows.length.toLocaleString('it-IT')} · <b>osservazioni escluse:</b> ${skipped.toLocaleString('it-IT')} · <b>periodo:</b> 2024/25–${rows.map(r=>r.season).sort().slice(-1)[0]}.</p><p class="mut">MAE e RMSE sono calcolati sul totale casa+trasferta. “Entro 1/2” indica la quota di partite con errore assoluto sul totale non superiore a 1/2 evento. Baseline = previsione del motore eventi basata sulle squadre; il confronto non applica correzioni verso la media generale della Serie A. Il test non ricostruisce gli input manuali storici (arbitro, assenze, fatica). Non è un confronto con quote o con un altro modello.</p><div class="scroll"><table><tr><th>Mercato</th><th>N</th><th>MAE base</th><th>MAE V15</th><th>RMSE V15</th><th>Bias V15</th><th>Entro 1</th><th>Entro 2</th></tr>${overall.map(x=>`<tr><td>${esc(x.mercato)}</td><td>${x.N}</td><td>${x.MAE_baseline.toFixed(2)}</td><td>${x.MAE_V15.toFixed(2)}</td><td>${x.RMSE_V15.toFixed(2)}</td><td>${x.bias_V15.toFixed(2)}</td><td>${pct(x.entro_1_V15)}</td><td>${pct(x.entro_2_V15)}</td></tr>`).join('')}</table></div><h4>Dettaglio per stagione</h4><div class="scroll"><table><tr><th>Mercato</th><th>Stagione</th><th>N</th><th>MAE base</th><th>MAE V15</th><th>Δ MAE</th><th>Entro 1</th><th>Entro 2</th></tr>${metrics.filter(x=>x.stagione!=='Tutte').map(x=>`<tr><td>${esc(x.mercato)}</td><td>${esc(x.stagione)}</td><td>${x.N}</td><td>${x.MAE_baseline.toFixed(2)}</td><td>${x.MAE_V15.toFixed(2)}</td><td>${x.delta_MAE.toFixed(3)}</td><td>${pct(x.entro_1_V15)}</td><td>${pct(x.entro_2_V15)}</td></tr>`).join('')}</table></div>`;
+      out.innerHTML=`<p><b>Partite/mercato valutate:</b> ${rows.length.toLocaleString('it-IT')} · <b>osservazioni escluse:</b> ${skipped.toLocaleString('it-IT')} · <b>periodo:</b> ${rows.map(r=>r.season).sort()[0]}–${rows.map(r=>r.season).sort().slice(-1)[0]}.</p><p class="mut">MAE e RMSE sono calcolati sul totale casa+trasferta. “Entro 1/2” indica la quota di partite con errore assoluto sul totale non superiore a 1/2 evento. Baseline = previsione del motore eventi basata sulle squadre; il confronto non applica correzioni verso la media generale della Serie A. Il test non ricostruisce gli input manuali storici (arbitro, assenze, fatica). Non è un confronto con quote o con un altro modello.</p><div class="scroll"><table><tr><th>Mercato</th><th>N</th><th>MAE base</th><th>MAE V15</th><th>RMSE V15</th><th>Bias V15</th><th>Entro 1</th><th>Entro 2</th></tr>${overall.map(x=>`<tr><td>${esc(x.mercato)}</td><td>${x.N}</td><td>${x.MAE_baseline.toFixed(2)}</td><td>${x.MAE_V15.toFixed(2)}</td><td>${x.RMSE_V15.toFixed(2)}</td><td>${x.bias_V15.toFixed(2)}</td><td>${pct(x.entro_1_V15)}</td><td>${pct(x.entro_2_V15)}</td></tr>`).join('')}</table></div><h4>Dettaglio per stagione</h4><div class="scroll"><table><tr><th>Mercato</th><th>Stagione</th><th>N</th><th>MAE base</th><th>MAE V15</th><th>Δ MAE</th><th>Entro 1</th><th>Entro 2</th></tr>${metrics.filter(x=>x.stagione!=='Tutte').map(x=>`<tr><td>${esc(x.mercato)}</td><td>${esc(x.stagione)}</td><td>${x.N}</td><td>${x.MAE_baseline.toFixed(2)}</td><td>${x.MAE_V15.toFixed(2)}</td><td>${x.delta_MAE.toFixed(3)}</td><td>${pct(x.entro_1_V15)}</td><td>${pct(x.entro_2_V15)}</td></tr>`).join('')}</table></div>`;
       $('exportEventAudit').disabled=false;$('exportEventMetrics').disabled=false;
       status.textContent=`Audit completato: ${rows.length.toLocaleString('it-IT')} osservazioni statistiche.`;
     }catch(e){status.textContent='Errore audit: '+e.message;}
   },50);
 }
+$('exportMatchArchive').onclick=()=>{
+  if(!DB.length){alert('Non ci sono partite da esportare.');return;}
+  const preferred=['Div','Date','season','HomeTeam','AwayTeam','FTHG','FTAG','FTR','HS','AS','HST','AST','HF','AF','HC','AC','HY','AY','HR','AR','Referee'];
+  const allKeys=[...new Set(DB.flatMap(m=>Object.keys(m)))];
+  const cols=[...preferred.filter(k=>allKeys.includes(k)),...allKeys.filter(k=>!preferred.includes(k))];
+  const rows=DB.map(m=>Object.fromEntries(cols.map(k=>[k,m[k]??''])));
+  csvDownload('match_analyst_archivio_partite_completo.csv',rows);
+};
 function csvDownload(filename,rows){
   if(!rows.length)return;
   const cols=Object.keys(rows[0]),q=v=>{if(v===null||v===undefined)return '';return '"'+String(v).replace(/"/g,'""')+'"'};
