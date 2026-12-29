@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Match Analyst V12 · motore previsionale</title>
+<title>Match Analyst V20 · motore previsionale</title>
 <style>
 :root{--bg:#050a07;--card:#0d1711;--ink:#e8f5ec;--mut:#8fae9b;--line:#1f3a2a;--acc:#4f8f6a;--good:#22e06b;--warn:#2c2a10;color-scheme:dark}
 *{box-sizing:border-box}
@@ -150,7 +150,8 @@ td:first-child,th:first-child{text-align:left}
 <label><span><input type="checkbox" id="allTeams"> Mostra anche squadre non nell'ultima stagione</span></label>
 </div>
 <p class="mut">I tre pesi sommano sempre 100%. Forma unisce le ultime partite e il rendimento in casa (per chi ospita) e in trasferta (per chi viaggia). Classifica usa le partite tra squadre entro 3 posizioni da quelle attuali delle due scelte. Con meno di 5 partite un blocco pesa in proporzione meno.</p>
-<div class="row"><label>Modalità<select id="mode"><option value="recent">Pesata recente</option><option value="pure">Storica pura</option></select></label><label>Shrinkage k (0 = no)<input type="number" id="kS" min="0" value="10"></label></div>
+<div class="row"><label>Modalità<select id="mode"><option value="recent">Pesata recente</option><option value="pure">Storica pura</option></select></label><label>Shrinkage k principale (0 = no)<input type="number" id="kS" min="0" value="3"></label></div>
+<!-- K statistici fissati nel motore secondo la calibrazione concordata. -->
 <details class="fold"><summary><h2>Contesto pre-partita <small class="mut">(opzionale)</small></h2></summary>
 <div class="row"><label>Assenze casa<select id="absH"><option value="0">nessuna</option><option value="1">lieve</option><option value="2">pesante</option></select></label><label>Assenze trasferta<select id="absA"><option value="0">nessuna</option><option value="1">lieve</option><option value="2">pesante</option></select></label><label>Riposo casa<select id="restH"><option value="0">ok</option><option value="1">fatica</option></select></label><label>Riposo trasferta<select id="restA"><option value="0">ok</option><option value="1">fatica</option></select></label><label><span><input type="checkbox" id="refOk" checked> Arbitro confermato</span></label></div>
 <div id="absBox"><div class="row"><label>Giornata<input type="number" id="md" min="1" max="38"></label><label>Squadra<select id="abTeam"></select></label><label>Cerca<input type="search" id="abQ" autocomplete="off"></label></div>
@@ -185,52 +186,11 @@ td:first-child,th:first-child{text-align:left}
 <p class="mut">Le quote manuali sono associate alla partita selezionata e salvate separatamente per bookmaker e linea.</p>
 </details>
 <div id="out"></div>
-<section class="panel" style="margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:12px">
-<h2>Controllo CSV Football-Data · stagione 2026/27</h2>
-<p><b>Esito: superato</b> — confronto effettuato sul file <code>I1.csv</code> caricato, con 160 incontri e 113 colonne.</p>
-<div class="grid">
-<article><h3>Copertura</h3><p>CSV: <b>160</b> partite</p><p>Archivio app: <b>160</b> partite</p><p>Intervallo: <b>22/08/2026–20/12/2026</b></p></article>
-<article><h3>Confronto fixture e risultati</h3><p>Partite mancanti/aggiuntive: <b>0</b></p><p>Risultati discordanti: <b>0</b></p><p>Duplicati nel CSV: <b>0</b></p></article>
-<article><h3>Controlli di coerenza</h3><p>Punteggi assenti o fuori intervallo: <b>0</b></p><p>Esiti FTR incoerenti col punteggio: <b>0</b></p><p>Squadre distinte: <b>20</b></p></article>
-</div>
-<p class="mut"><b>Limite del controllo:</b> questa verifica indipendente riguarda soltanto la stagione 2026/27, perché è l'unico CSV ricevuto. Le altre sette stagioni (2019/20–2025/26) restano controllate internamente nell'archivio, ma non sono state confrontate con i rispettivi CSV ufficiali. Il CSV non è stato importato come nuova fonte del modello: il backtest e le previsioni continuano a usare il dataset incorporato nell'app.</p>
-</section>
+<details class="fold"><summary><h2>Controllo dati</h2></summary><div id="dataCheck"></div></details>
 <details class="fold" id="backtestingSection"><summary><h2>Backtesting cronologico &amp; calibrazione</h2><span class="mut">Simulazione senza dati futuri</span></summary>
-<p class="mut">Validazione walk-forward: per ogni partita il modello usa esclusivamente incontri conclusi in date precedenti (esclude tutte le partite dello stesso giorno). Iperparametri fissati prima del test (emivita 365 giorni, shrinkage k=8), senza scegliere la configurazione guardando i risultati delle stagioni valutate. Le prestazioni sono inoltre separate per epoca regolamentare e periodo COVID. Confronto con baseline Poisson di lega. Non usa quote, formazioni o assenze retrospettive.</p>
-<div class="row"><button type="button" id="runBacktest">Esegui backtest su tutti i dati</button><span id="btStatus" class="mut">Non ancora eseguito.</span></div>
+<p class="mut">Validazione walk-forward con lo stesso motore di “Calcola”: per ogni partita usa solo incontri di date precedenti, con le impostazioni attuali e senza arbitro né assenti.</p>
+<div class="row"><label>Partite da testare<select id="btSize"><option value="160">Ultime 160 (veloce)</option><option value="540" selected>Ultime 540</option><option value="0">Tutto l’archivio (lento, necessario per il ROI completo)</option></select></label><button type="button" id="runBacktest">Esegui backtest</button><span id="btStatus" class="mut">Non ancora eseguito.</span></div>
 <div id="btOut"></div>
-
-</details>
-
-<details class="fold"><summary><h2>Audit del Probability Engine · test cronologico</h2><span class="mut">Validazione statistica V1</span></summary>
-<p>Probability Engine per tiri, falli e cartellini: mantiene il proprio modello statistico con decadimento temporale e distribuzione binomiale negativa. La V10 aggiunge un audit descrittivo per epoca e periodo COVID al modello 1X2/Over 2.5. Non applica ancora correzioni causali automatiche ai mercati di tiri, falli e cartellini, perché nel dataset non sono presenti variabili partita-per-partita su pubblico, istruzioni arbitrali o applicazione delle regole. Le probabilità di questi mercati vanno validate separatamente.</p>
-<p><b>Holdout 2026/27: 160 partite.</b> Nessuna partita del test è stata utilizzata per stimare i parametri o la calibrazione.</p>
-<div class="scroll"><table><tr><th>Mercato</th><th>Media reale</th><th>Media prevista</th><th>MAE</th><th>RMSE</th><th>Bias</th><th>Cop. 80%</th><th>Cop. 90%</th></tr>
-<tr><td>Tiri totali</td><td>28,95</td><td>28,16</td><td>5,48</td><td>7,07</td><td>−0,79</td><td>83,8%</td><td>92,5%</td></tr>
-<tr><td>Falli</td><td>22,08</td><td>22,20</td><td>4,19</td><td>5,33</td><td>+0,12</td><td>83,1%</td><td>93,1%</td></tr>
-<tr><td>Gialli</td><td>3,34</td><td>3,29</td><td>1,57</td><td>1,95</td><td>−0,05</td><td>86,9%</td><td>93,8%</td></tr>
-</table></div>
-<p><b>Stabilità per stagione (MAE, 2023/24–2026/27):</b> tiri 4,25 / 4,55 / 4,45 / 5,48; falli 3,94 / 4,40 / 4,22 / 4,19; gialli 1,58 / 1,52 / 1,38 / 1,57. I tiri mostrano una perdita di precisione nel test più recente e restano il mercato meno stabile.</p>
-<h3>Calibrazione delle soglie · holdout</h3><div class="scroll"><table><tr><th>Mercato</th><th>Over</th><th>Frequenza reale</th><th>Prob. media</th><th>Brier</th><th>Log Loss</th></tr>
-<tr><td>Tiri</td><td>19,5</td><td>91,9%</td><td>90,6%</td><td>0,077</td><td>0,292</td></tr>
-<tr><td>Tiri</td><td>23,5</td><td>79,4%</td><td>69,4%</td><td>0,175</td><td>0,535</td></tr>
-<tr><td>Tiri</td><td>27,5</td><td>54,4%</td><td>43,6%</td><td>0,254</td><td>0,701</td></tr>
-<tr><td>Falli</td><td>21,5</td><td>53,1%</td><td>52,5%</td><td>0,226</td><td>0,644</td></tr>
-<tr><td>Falli</td><td>25,5</td><td>24,4%</td><td>24,0%</td><td>0,175</td><td>0,523</td></tr>
-<tr><td>Gialli</td><td>3,5</td><td>41,9%</td><td>43,1%</td><td>0,233</td><td>0,658</td></tr>
-<tr><td>Gialli</td><td>4,5</td><td>28,1%</td><td>24,3%</td><td>0,193</td><td>0,574</td></tr>
-</table></div>
-<p class="mut">Le tabelle riportano un campione di soglie; tutte le linee sono esportate nel file CSV di audit. La calibrazione per soglia è selezionata confrontando il Brier Score sull'ultima stagione di validazione, senza usare il test 2026/27.</p>
-<h3>Controllo economico</h3>
-<p>Il dataset storico incorporato non contiene quote bookmaker archiviate per tutte le partite. Perciò non è corretto dichiarare un ROI storico retroattivo. La sezione Quote calcola il ROI progressivamente sui record salvati prima delle partite, utilizzando la prima quota registrata e una regola trasparente: puntata unitaria quando EV &gt; 0. Le quote storiche mancanti non vengono inventate.</p>
-</details>
-
-
-<details class="fold">
-<summary><h2>Rendimento squadre <small class="mut">(medie a partita)</small></h2></summary>
-<label style="max-width:220px">Partite considerate<select id="venue"><option value="all">Tutte</option><option value="h">Solo in casa</option><option value="a">Solo in trasferta</option></select></label>
-<div class="scroll" id="teams"></div>
-</details>
 
 <details class="fold" id="historicalOddsSection"><summary><h3>Archivio quote bookmaker storiche · import CSV</h3></summary>
 <p>Importa i CSV Serie A di Football-Data (I1). Per includere anche il 2018/19, carica prima il relativo CSV nella sezione iniziale “Aggiorna con CSV di football-data.co.uk”: così aggiungi risultati e squadre al database. Poi importa qui i CSV quote. Il modulo abbina data e squadre, usa le quote di chiusura quando presenti (colonne con suffisso C) e altrimenti le quote pre-chiusura. Infine esegui il backtest cronologico qui sopra e calcola il ROI.</p>
@@ -240,16 +200,26 @@ td:first-child,th:first-child{text-align:left}
 <div class="row"><button type="button" id="histOddsImport">Importa tutti i CSV aggiunti</button><button type="button" id="histOddsClear">Azzera archivio importato</button><button type="button" id="histOddsCalc">Calcola ROI storico</button><button type="button" id="histOddsExport">Esporta archivio abbinato CSV</button></div>
 <p id="histOddsStatus" class="mut">Nessun CSV storico importato.</p>
 <div class="panel" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px">
-<h3>Filtri e controlli ROI · V10</h3>
+<h3>Filtri e controlli ROI</h3>
 <div class="row">
-<label>Periodo<select id="roiSeasonFilter"><option value="complete" selected>8 stagioni complete · 2018/19–2025/26</option><option value="holdout">Solo 2026/27 · holdout</option><option value="all">Tutte le stagioni importate</option></select></label>
+<label>Periodo<select id="roiSeasonFilter"><option value="complete" selected>Stagioni complete</option><option value="holdout">Solo 2026/27 · holdout</option><option value="all">Tutte le stagioni importate</option></select></label>
 <label>Campione minimo per classifica<select id="roiMinBets"><option value="1">1 scommessa (esplorativo)</option><option value="10">10 scommesse</option><option value="30" selected>30 scommesse</option><option value="50">50 scommesse</option><option value="100">100 scommesse</option></select></label>
 </div>
 <p class="mut">Il filtro del campione minimo agisce sulle righe della classifica, non elimina le puntate dal calcolo aggregato. Il riepilogo distingue tutte le puntate bookmaker dal portafoglio simulato con una sola quota migliore per partita e mercato.</p>
-<p class="mut"><b>V10 · contesto storico:</b> il backtest separa epoche IFAB e periodi COVID/pubblico nella diagnostica. Le etichette sono descrittive; non vengono applicati aggiustamenti causali arbitrari. Le previsioni sono walk-forward con parametri fissati ex ante.</p>
+<p class="mut"><b>Contesto storico:</b> il backtest separa epoche IFAB e periodi COVID/pubblico nella diagnostica. Le etichette sono descrittive; non vengono applicati aggiustamenti causali arbitrari. Le previsioni sono walk-forward con parametri fissati ex ante.</p>
 </div>
 <div id="histOddsOut"></div>
-<p class="mut">Il ROI storico qui calcolato riguarda 1X2 e Over/Under 2.5, i mercati per cui il CSV fornisce quote bookmaker confrontabili. Non sono presenti quote storiche standardizzate per tiri, falli, cartellini e corner. La validazione V10 usa iperparametri fissati ex ante e aggiornamento walk-forward; resta comunque un backtest retrospettivo sul database disponibile, non una prova prospettica né una garanzia di rendimento.</p>
+<p class="mut">Il ROI storico qui calcolato riguarda 1X2 e Over/Under 2.5, i mercati per cui il CSV fornisce quote bookmaker confrontabili. Non sono presenti quote storiche standardizzate per tiri, falli, cartellini e corner. La validazione Il backtest usa iperparametri fissati ex ante e aggiornamento walk-forward; resta comunque un backtest retrospettivo sul database disponibile, non una prova prospettica né una garanzia di rendimento.</p>
+</details>
+</details>
+
+
+
+
+<details class="fold">
+<summary><h2>Rendimento squadre <small class="mut">(medie a partita)</small></h2></summary>
+<label style="max-width:220px">Partite considerate<select id="venue"><option value="all">Tutte</option><option value="h">Solo in casa</option><option value="a">Solo in trasferta</option></select></label>
+<div class="scroll" id="teams"></div>
 </details>
 
 <script>
@@ -266,7 +236,29 @@ const SEED=[["2026-08-22","2026/27","Inter","Monza",4,1,13,7,5,3,3,3,5,14,2,2],[
 });
 let USER=[],DB=[],BT_RECORDS=[];
 const mid=m=>m.Date+m.HomeTeam+m.AwayTeam;
-function merge(){DB=[...new Map([...SEED,...USER].map(m=>[mid(m),m])).values()].sort((a,b)=>b.Date.localeCompare(a.Date))}
+// unisce due versioni della stessa partita: un campo vuoto non cancella mai un dato esistente
+const mergeRec=(old,upd)=>{const r={...old};for(const[k,v]of Object.entries(upd))if((v!==null&&v!==undefined&&v!=='')||!(k in r))r[k]=v;if(r.FTHG!=null&&r.FTAG!=null)r.FTR=r.FTHG>r.FTAG?'H':r.FTHG<r.FTAG?'A':'D';return r};
+function merge(){const map=new Map();for(const m of [...SEED,...USER])map.set(mid(m),map.has(mid(m))?mergeRec(map.get(mid(m)),m):m);DB=[...map.values()].sort((a,b)=>b.Date.localeCompare(a.Date));EVENT_CACHE.clear();queueMicrotask(()=>{checkData();roiLabel()})}
+// stagioni concluse realmente presenti (stesso intervallo del filtro ROI)
+function periodLabel(){
+  const s=[...new Set(DB.map(m=>m.season))].filter(x=>x>='2018/19'&&x<='2025/26').sort();
+  return s.length?`${s.length} stagioni complete · ${s[0]}–${s[s.length-1]}`:'Stagioni complete (nessuna presente)';
+}
+function roiLabel(){const o=document.querySelector('#roiSeasonFilter option[value="complete"]');if(o)o.textContent=periodLabel()}
+// controllo dati ricalcolato a ogni caricamento
+function checkData(){
+  const box=$('dataCheck');if(!box)return;
+  const stats=NUM.slice(2),seasons={},seen=new Set();let dup=0;
+  for(const m of DB){
+    const g=seasons[m.season]||(seasons[m.season]={n:0,miss:0,bad:0,from:m.Date,to:m.Date});
+    g.n++;if(stats.some(k=>m[k]==null))g.miss++;
+    if(![m.FTHG,m.FTAG].every(v=>Number.isInteger(v)&&v>=0&&v<=15))g.bad++;
+    if(m.Date<g.from)g.from=m.Date;if(m.Date>g.to)g.to=m.Date;
+    const k=m.season+'|'+m.HomeTeam+'|'+m.AwayTeam;if(seen.has(k))dup++;seen.add(k);
+  }
+  const all=Object.values(seasons),miss=all.reduce((a,g)=>a+g.miss,0),bad=all.reduce((a,g)=>a+g.bad,0);
+  box.innerHTML=`<p class="${miss||bad||dup?'warn':'mut'}"><b>${miss||bad||dup?'Da controllare':'Nessuna anomalia rilevata'}:</b> ${DB.length} partite, ${miss} con statistiche mancanti, ${bad} con risultato non valido, ${dup} incontri ripetuti nella stessa stagione.</p><div class="scroll"><table><tr><th>Stagione</th><th>Partite</th><th>Dal</th><th>Al</th><th>Statistiche mancanti</th><th>Risultati non validi</th></tr>${Object.keys(seasons).sort().reverse().map(k=>{const g=seasons[k];return`<tr><td>${esc(k)}</td><td>${g.n}</td><td>${g.from}</td><td>${g.to}</td><td>${g.miss}</td><td>${g.bad}</td></tr>`}).join('')}</table></div><p class="mut">Controlla la coerenza interna dell’archivio, non lo confronta con una fonte esterna.</p>`;
+}
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function norm(s){
@@ -331,7 +323,7 @@ $('files').onchange=async e=>{
   for(const f of e.target.files){
     try{
       const{out,skipped}=clean(parseCSV(await f.text()));
-      out.forEach(m=>map.set(mid(m),m));
+      out.forEach(m=>map.set(mid(m),map.has(mid(m))?mergeRec(map.get(mid(m)),m):m));
       log.push(`${f.name}: ${out.length} partite lette, ${skipped} righe scartate`);
     }catch(err){log.push(`${f.name}: non importato (${err.message})`)}
   }
@@ -373,7 +365,9 @@ function refresh(msg){
   stale();
 }
 
-const filtered=()=>DB.filter(m=>(!$('season').value||m.season===$('season').value)&&(!$('matchDate').value||m.Date<$('matchDate').value));
+// SIM: valorizzato solo durante il backtest (stesso motore di Calcola, data della partita simulata)
+let SIM=null;
+const filtered=()=>SIM?DB.filter(m=>m.Date<SIM.date):DB.filter(m=>(!$('season').value||m.season===$('season').value)&&(!$('matchDate').value||m.Date<$('matchDate').value));
 const val=(id,min)=>Math.max(min,+$(id).value||0);
 
 // Ogni campione ha flip=true quando l'esito va letto al contrario
@@ -757,7 +751,6 @@ function outcome(p,m){
     const r=goals?(m.FTHG>m.FTAG?'1':m.FTHG<m.FTAG?'2':'X'):{V:'1',P:'X',S:'2'}[m.res];
     return r?p.label.includes(r):null;
   }
-  if(p.market==='Gol / No Gol')return goals?p.label.startsWith('GG')===(m.FTHG>0&&m.FTAG>0):null;
   const mk=MARKETS.find(x=>x[0]===p.market);
   if(!mk)return null;
   const[,x,y]=mk,[dir,line]=p.label.split(' ');
@@ -1013,16 +1006,6 @@ function scoreMatrixHtml(lh,la,max=5){
   const h=pmf(lh),a=pmf(la);
   return `<div class="scroll"><table><tr><th>Casa / Trasferta</th>${a.map((_,j)=>`<th>${j}</th>`).join('')}</tr>${h.map((v,i)=>`<tr><th>${i}</th>${a.map((q,j)=>`<td>${pct(v*q)}</td>`).join('')}</tr>`).join('')}</table></div>`;
 }
-function poissonOutcome(lh,la,max=12){
-  const pmf=l=>{const a=[Math.exp(-l)];for(let i=1;i<=max;i++)a[i]=a[i-1]*l/i;const z=a.reduce((x,y)=>x+y,0);return a.map(x=>x/z)};
-  const h=pmf(lh),a=pmf(la);let one=0,draw=0,two=0,over25=0,btts=0,bestQ=-1,bestScore='0-0';
-  for(let i=0;i<=max;i++)for(let j=0;j<=max;j++){
-    const q=h[i]*a[j];if(i>j)one+=q;else if(i===j)draw+=q;else two+=q;
-    if(i+j>2.5)over25+=q;if(i>0&&j>0)btts+=q;
-    if(q>bestQ){bestQ=q;bestScore=`${i}-${j}`}
-  }
-  const z=one+draw+two;return{p:[one/z,draw/z,two/z],over25,btts,bestScore};
-}
 function v10Era(date){
   if(date<'2019-06-01')return 'VAR · regole mano pre-2019/20';
   if(date<'2020-07-01')return 'VAR · revisione mano 2019/20';
@@ -1035,47 +1018,53 @@ function v10Covid(date){
   if(date<'2022-06-01')return 'Rientro pubblico · capienze/limitazioni';
   return 'Post-emergenza';
 }
+let BT_RUNNING=false;
+function btSettle(m,p){
+  if(p.market==='Esito')return p.label.includes(m.FTHG>m.FTAG?'1':m.FTHG<m.FTAG?'2':'X');
+  const[,x,y]=MARKETS.find(z=>z[0]===p.market),[dir,line]=p.label.split(' ');
+  if(m[x]==null||m[y]==null)return null;
+  return dir==='Over'?m[x]+m[y]>+line:m[x]+m[y]<+line;
+}
 function runBacktest(){
-  const box=$('btOut'),status=$('btStatus');
-  status.textContent='Validazione walk-forward e analisi per epoche in corso…';box.innerHTML='';
-  setTimeout(()=>{
+  if(BT_RUNNING)return;
+  const box=$('btOut'),status=$('btStatus'),button=$('runBacktest');
+  const data=DB.filter(m=>m.Date&&Number.isFinite(+m.FTHG)&&Number.isFinite(+m.FTAG)).slice().sort((a,b)=>a.Date.localeCompare(b.Date));
+  if(data.length<300){status.textContent='Dati insufficienti per una validazione attendibile.';return}
+  const keys=new Set(data.map(m=>m.Date+'|'+m.HomeTeam+'|'+m.AwayTeam));
+  const invalid=data.filter(m=>!Number.isInteger(+m.FTHG)||!Number.isInteger(+m.FTAG)||+m.FTHG<0||+m.FTAG<0||+m.FTHG>15||+m.FTAG>15).length;
+  if(keys.size!==data.length||invalid){status.textContent=`Audit bloccato: ${data.length-keys.size} duplicati e ${invalid} risultati non validi. Correggi i dati prima del test.`;return}
+  const size=+$('btSize').value,first=size?Math.max(0,data.length-size):0;
+  const settings=()=>['mode','kS','wH2h','wForm','wPos','formN','thr'].map(id=>$(id)?.value).join('|')+'|'+DB.length;
+  const start=settings(),records=[],pickStats={};
+  let i=first,warmup=0,lowConfidence=0,mediumConfidence=0,highConfidence=0;
+  BT_RUNNING=true;button.disabled=true;BT_RECORDS=[];box.innerHTML='';
+  const stop=msg=>{BT_RUNNING=false;button.disabled=false;EVENT_CACHE.clear();status.textContent=msg};
+  const step=()=>{
     try{
-      const data=DB.filter(m=>m.Date&&Number.isFinite(+m.FTHG)&&Number.isFinite(+m.FTAG))
-        .slice().sort((a,b)=>a.Date.localeCompare(b.Date));
-      const duplicateKeys=new Set();let duplicates=0;
-      data.forEach(m=>{const key=m.Date+'|'+m.HomeTeam+'|'+m.AwayTeam;if(duplicateKeys.has(key))duplicates++;duplicateKeys.add(key)});
-      const invalid=data.filter(m=>!Number.isInteger(+m.FTHG)||!Number.isInteger(+m.FTAG)||+m.FTHG<0||+m.FTAG<0||+m.FTHG>15||+m.FTAG>15).length;
-      if(data.length<300){status.textContent='Dati insufficienti per una validazione attendibile.';return}
-      if(duplicates||invalid){status.textContent=`Audit bloccato: ${duplicates} duplicati e ${invalid} risultati non validi. Correggi i dati prima del test.`;return}
-      // Iperparametri fissati ex ante: nessuna selezione sui risultati delle stagioni valutate.
-      const halfLife=365,k=8,records=[];let warmup=0,lowConfidence=0,mediumConfidence=0,highConfidence=0;
-      for(let i=0;i<data.length;i++){
-        const m=data[i],target=Date.parse(m.Date+'T00:00:00Z');let lgH=0,lgA=0,sw=0;const teams={};
-        for(let j=0;j<i;j++){
-          const q=data[j];if(q.Date>=m.Date)continue;
-          const age=Math.max(0,(target-Date.parse(q.Date+'T00:00:00Z'))/86400000),w=Math.pow(.5,age/halfLife);
-          lgH+=q.FTHG*w;lgA+=q.FTAG*w;sw+=w;
-          const H=teams[q.HomeTeam]||(teams[q.HomeTeam]={h:{f:0,c:0,n:0},a:{f:0,c:0,n:0}});
-          const A=teams[q.AwayTeam]||(teams[q.AwayTeam]={h:{f:0,c:0,n:0},a:{f:0,c:0,n:0}});
-          H.h.f+=q.FTHG*w;H.h.c+=q.FTAG*w;H.h.n+=w;
-          A.a.f+=q.FTAG*w;A.a.c+=q.FTHG*w;A.a.n+=w;
-        }
-        // Nessuna soglia arbitraria di 100 partite: si prevede appena esiste almeno una partita precedente.
-        // Le partite senza alcun dato antecedente restano non prevedibili; nessun risultato futuro viene usato.
-        if(sw<=0){warmup++;continue;}
-        const lgHome=lgH/sw,lgAway=lgA/sw,H=teams[m.HomeTeam],A=teams[m.AwayTeam];
-        const rate=(o,key,base)=>o&&o.n>0?(o[key]+k*base)/(o.n+k):base;
-        const hAtt=rate(H?.h,'f',lgHome),hDef=rate(H?.h,'c',lgAway),aAtt=rate(A?.a,'f',lgAway),aDef=rate(A?.a,'c',lgHome);
-        const lh=clamp(lgHome*(hAtt/lgHome)*(aDef/lgHome),.15,4.2),la=clamp(lgAway*(aAtt/lgAway)*(hDef/lgAway),.15,4.2);
-        const model=poissonOutcome(lh,la),base=poissonOutcome(lgHome,lgAway);
-        const era=v10Era(m.Date),covid=v10Covid(m.Date);
-        const homeN=H?.h?.n||0,awayN=A?.a?.n||0,teamHistory=Math.min(homeN,awayN);
+      if(settings()!==start)return stop('Backtest interrotto: impostazioni o dati modificati. Rilancialo.');
+      const t0=Date.now();
+      while(i<data.length&&Date.now()-t0<200){
+        const m=data[i];
+        if(i&&data[i-1].Date!==m.Date)EVENT_CACHE.clear();
+        const past=data.slice(0,i).filter(q=>q.Date<m.Date);i++;
+        let r=null;
+        if(past.length){SIM={h:m.HomeTeam,a:m.AwayTeam,date:m.Date};try{r=renderCore()}finally{SIM=null}}
+        if(!r){warmup++;continue}
+        const ref=past.slice(-380),freq=f=>ref.filter(f).length/ref.length;
+        const teamHistory=Math.min(past.filter(q=>q.HomeTeam===m.HomeTeam).length,past.filter(q=>q.AwayTeam===m.AwayTeam).length);
         const confidence=teamHistory<3?'Bassa':teamHistory<8?'Media':'Più alta';
         if(confidence==='Bassa')lowConfidence++;else if(confidence==='Media')mediumConfidence++;else highConfidence++;
-        records.push({date:m.Date,home:m.HomeTeam,away:m.AwayTeam,id:`${m.Date}|${teamKey(m.HomeTeam)}|${teamKey(m.AwayTeam)}`,p:model.p,b:base.p,y:m.FTHG>m.FTAG?0:m.FTHG===m.FTAG?1:2,over:model.over25,baseOver:base.over25,actualOver:m.FTHG+m.FTAG>2.5,btts:model.btts,baseBtts:base.btts,actualBtts:m.FTHG>0&&m.FTAG>0,bestScore:model.bestScore,actualScore:`${m.FTHG}-${m.FTAG}`,season:m.season||'N/D',era,covid,priorMatches:i,teamHistory,confidence});
+        for(const p of r.picks){const won=btSettle(m,p);if(won===null)continue;const g=pickStats[p.market]||(pickStats[p.market]={n:0,p:0,w:0});g.n++;g.p+=p.p;g.w+=won?1:0}
+        records.push({date:m.Date,home:m.HomeTeam,away:m.AwayTeam,id:`${m.Date}|${teamKey(m.HomeTeam)}|${teamKey(m.AwayTeam)}`,
+          p:r.p,b:[freq(q=>q.FTHG>q.FTAG),freq(q=>q.FTHG===q.FTAG),freq(q=>q.FTHG<q.FTAG)],y:m.FTHG>m.FTAG?0:m.FTHG===m.FTAG?1:2,
+          over:r.marketProbs.find(x=>x.market==='Gol totali').lines.find(x=>x.line===2.5).over,baseOver:freq(q=>q.FTHG+q.FTAG>2.5),actualOver:m.FTHG+m.FTAG>2.5,
+          bestScore:r.pm?scoreGrid(r.pm.home,r.pm.away)[0].score:'',actualScore:`${m.FTHG}-${m.FTAG}`,
+          season:m.season||'N/D',era:v10Era(m.Date),covid:v10Covid(m.Date),priorMatches:past.length,teamHistory,confidence,marketProbs:r.marketProbs});
       }
-      if(!records.length){status.textContent='Nessuna previsione valutabile.';return}
+      if(i<data.length){status.textContent=`Backtest in corso: ${i-first} di ${data.length-first} partite…`;setTimeout(step,0);return}
+      if(!records.length)return stop('Nessuna previsione valutabile.');
       BT_RECORDS=records.slice();
+      const pickRows=Object.entries(pickStats).map(([name,g])=>`<tr><td>${esc(name)}</td><td>${g.n}</td><td>${pct(g.p/g.n)}</td><td>${pct(g.w/g.n)}</td></tr>`).join('');
       const metric=arr=>{let ll=0,br=0,ok=0,n=arr.length;arr.forEach(r=>{const p=r.p,y=r.y;ll-=Math.log(Math.max(1e-12,p[y]));br+=p.reduce((z,x,j)=>z+(x-(j===y?1:0))**2,0);if(p.indexOf(Math.max(...p))===y)ok++});return n?{n,acc:ok/n,ll:ll/n,br:br/n}:{n:0,acc:NaN,ll:NaN,br:NaN}};
       const metricBase=arr=>metric(arr.map(r=>({p:r.b,y:r.y})));
       const hold=records.filter(r=>r.season==='2026/27'),all=metric(records),baseAll=metricBase(records),hm=metric(hold),hb=metricBase(hold);
@@ -1086,8 +1075,9 @@ function runBacktest(){
       const cal=calBins.map(([lo,hi])=>{const a=hold.filter(r=>Math.max(...r.p)>=lo&&Math.max(...r.p)<hi);if(!a.length)return'';const conf=a.reduce((z,r)=>z+Math.max(...r.p),0)/a.length,hit=a.filter(r=>r.p.indexOf(Math.max(...r.p))===r.y).length/a.length;return`<tr><td>${Math.round(lo*100)}–${Math.round(hi*100)}%</td><td>${a.length}</td><td>${pct(conf)}</td><td>${pct(hit)}</td></tr>`}).filter(Boolean).join('');
       const overMetric=arr=>{let br=0,ok=0;arr.forEach(r=>{const y=r.actualOver?1:0;br+=(r.over-y)**2;if((r.over>=.5)===!!y)ok++});return{n:arr.length,brier:arr.length?br/arr.length:NaN,acc:arr.length?ok/arr.length:NaN}};
       const ov=overMetric(records),ovHold=overMetric(hold);
-      box.innerHTML=`<div class="grid"><article><h3>Walk-forward · archivio</h3><p>Previsioni: <b>${all.n}</b></p><p>Accuratezza 1X2: <b>${pct(all.acc)}</b></p><p>Log Loss: <b>${all.ll.toFixed(3)}</b></p><p>Brier: <b>${all.br.toFixed(3)}</b></p></article><article><h3>Baseline Poisson · archivio</h3><p>Accuratezza: <b>${pct(baseAll.acc)}</b></p><p>Log Loss: <b>${baseAll.ll.toFixed(3)}</b></p><p>Brier: <b>${baseAll.br.toFixed(3)}</b></p></article><article><h3>Holdout 2026/27</h3><p>Partite: <b>${hm.n}</b></p><p>Accuratezza: <b>${pct(hm.acc)}</b></p><p>Log Loss: <b>${hm.ll.toFixed(3)}</b></p><p>Brier: <b>${hm.br.toFixed(3)}</b></p></article></div>
-      <p><b>Protocollo V11:</b> walk-forward cronologico con emivita ${halfLife} giorni e shrinkage k=${k}, fissati ex ante. Ogni previsione usa solo partite concluse prima della data target; nessun tuning sulle stagioni valutate. Eliminata la soglia artificiale di 100 partite: ${warmup} partite iniziali restano non prevedibili solo perché non esiste alcuna partita precedente nel database. Le prime previsioni utilizzano shrinkage verso la media di lega e sono etichettate con affidabilità ridotta.</p>
+      box.innerHTML=`<div class="grid"><article><h3>Walk-forward · archivio</h3><p>Previsioni: <b>${all.n}</b></p><p>Accuratezza 1X2: <b>${pct(all.acc)}</b></p><p>Log Loss: <b>${all.ll.toFixed(3)}</b></p><p>Brier: <b>${all.br.toFixed(3)}</b></p></article><article><h3>Baseline di lega · archivio</h3><p>Accuratezza: <b>${pct(baseAll.acc)}</b></p><p>Log Loss: <b>${baseAll.ll.toFixed(3)}</b></p><p>Brier: <b>${baseAll.br.toFixed(3)}</b></p></article><article><h3>Holdout 2026/27</h3><p>Partite: <b>${hm.n}</b></p><p>Accuratezza: <b>${pct(hm.acc)}</b></p><p>Log Loss: <b>${hm.ll.toFixed(3)}</b></p><p>Brier: <b>${hm.br.toFixed(3)}</b></p></article></div>
+      <p><b>Stesso motore di “Calcola”:</b> ogni partita è ricalcolata con H2H, forma, classifica, Poisson e Probability Engine, usando le impostazioni attuali e solo partite di date precedenti. Arbitro e assenti sono esclusi. La baseline è la frequenza delle 380 partite precedenti.</p>
+      <h3>Percentuali della Sintesi: previste e reali</h3><div class="scroll"><table><tr><th>Mercato</th><th>N</th><th>Prevista</th><th>Presa</th></tr>${pickRows}</table></div>
       <p><b>Affidabilità del campione squadra:</b> bassa ${lowConfidence}, media ${mediumConfidence}, più alta ${highConfidence}. Classi basate sul minore numero di precedenti casa della squadra di casa e precedenti trasferta della squadra ospite (bassa &lt;3, media 3–7, più alta ≥8); non sono probabilità di successo.</p>
       <p><b>Confronto holdout:</b> modello Log Loss ${hm.ll.toFixed(3)} vs baseline ${hb.ll.toFixed(3)}; Brier ${hm.br.toFixed(3)} vs baseline ${hb.br.toFixed(3)}. Copertura prudenziale max 1X2 ≥55%: ${sm.n}/${hm.n} partite, accuratezza ${pct(sm.acc)}.</p>
       <p><b>Over 2.5:</b> Brier archivio ${ov.brier.toFixed(3)}, accuratezza ${pct(ov.acc)}; holdout Brier ${ovHold.brier.toFixed(3)}, accuratezza ${pct(ovHold.acc)} (N=${ovHold.n}).</p>
@@ -1095,10 +1085,11 @@ function runBacktest(){
       <h3>Confronto per epoca regolamentare</h3><p class="mut">VAR è presente in tutte le stagioni analizzate (introdotto in Serie A nel 2017/18). Le etichette descrivono le successive fasi IFAB sulla regola del fallo di mano; non presumono che il VAR da solo abbia causato le variazioni.</p><div class="scroll"><table><tr><th>Epoca</th><th>N</th><th>Acc.</th><th>Log Loss</th><th>Brier</th><th>Baseline LL</th><th>Δ LL</th></tr>${byGroup('era')}</table></div>
       <h3>Confronto COVID e pubblico</h3><p class="mut">Classificazione temporale diagnostica, non una stima causale: il periodo COVID include sospensione, porte chiuse e restrizioni; il rientro pubblico comprende capienze e limitazioni graduali.</p><div class="scroll"><table><tr><th>Periodo</th><th>N</th><th>Acc.</th><th>Log Loss</th><th>Brier</th><th>Baseline LL</th><th>Δ LL</th></tr>${byGroup('covid')}</table></div>
       <h3>Calibrazione holdout 2026/27</h3><div class="scroll"><table><tr><th>Probabilità max</th><th>N</th><th>Media prevista</th><th>Successo reale</th></tr>${cal}</table></div>
-      <p class="warn"><b>Limiti V11:</b> l'analisi per epoca è descrittiva e non dimostra causalità. Non sono disponibili indicatori partita-per-partita di pubblico presente, protocollo sanitario o istruzioni arbitrali. Il database incorporato non contiene una stagione 2017/18 verificata: non viene inventata né simulata. Per migliorare ulteriormente le primissime previsioni del 2018/19, è possibile importare un CSV I1 2017/18 nella sezione iniziale; quei risultati saranno usati solo come passato e non entreranno nel ROI delle stagioni selezionate. Le quote storiche non modificano le probabilità del modello.</p>`;
-      status.textContent=`V11 completata: ${records.length} previsioni walk-forward; ${warmup} partite senza storico antecedente; affidabilità bassa ${lowConfidence}, media ${mediumConfidence}, più alta ${highConfidence}; emivita ${halfLife} giorni / k=${k}.`;
-    }catch(e){status.textContent='Errore nel backtest: '+e.message;}
-  },30);
+      <p class="warn"><b>Limiti:</b> l'analisi per epoca è descrittiva e non dimostra causalità. Non sono disponibili indicatori partita-per-partita di pubblico presente, protocollo sanitario o istruzioni arbitrali. Il database incorporato non contiene una stagione 2017/18 verificata: non viene inventata né simulata. Per migliorare ulteriormente le primissime previsioni del 2018/19, è possibile importare un CSV I1 2017/18 nella sezione iniziale; quei risultati saranno usati solo come passato e non entreranno nel ROI delle stagioni selezionate. Le quote storiche non modificano le probabilità del modello. I coefficienti di calibrazione e i K sono fissi nel codice: se scelti anche su queste partite, i risultati sono ottimistici.</p>`;
+      stop(`Backtest completato: ${records.length} previsioni con il motore di Calcola; ${warmup} partite senza storico.`);
+    }catch(e){stop('Errore nel backtest: '+e.message)}
+  };
+  status.textContent='Avvio backtest…';setTimeout(step,30);
 }
 $('runBacktest').onclick=runBacktest;
 
@@ -1109,7 +1100,7 @@ function poissonModel(home,away){
   const latestDate=data[0]?.Date;
   const league={h:{f:0,c:0,n:0},a:{f:0,c:0,n:0}};
   const teams={};
-  const targetDate=$('matchDate').value||new Date().toISOString().slice(0,10);
+  const targetDate=SIM?SIM.date:$('matchDate').value||new Date().toISOString().slice(0,10);
   const targetMs=Date.parse(targetDate+'T00:00:00Z'),halfLife=1000;
   const get=(t,v)=>teams[t]||(teams[t]={h:{f:0,c:0,n:0},a:{f:0,c:0,n:0}});
   data.forEach(m=>{
@@ -1123,7 +1114,7 @@ function poissonModel(home,away){
     A.a.f+=m.FTAG*w;A.a.c+=m.FTHG*w;A.a.n+=w;
   });
   if(league.h.n<1||league.a.n<1)return null;
-  const lh=league.h.f/league.h.n,la=league.a.f/league.a.n,k=2;
+  const lh=league.h.f/league.h.n,la=league.a.f/league.a.n,k=3;
   const rate=(o,key,base)=>o.n?((o[key]+k*base)/(o.n+k)):base;
   const H=teams[home],A=teams[away];if(!H||!A)return null;
   const hAtt=rate(H.h,'f',lh)/lh,hDef=rate(H.h,'c',la)/la;
@@ -1131,14 +1122,14 @@ function poissonModel(home,away){
   const lamH=clamp(lh*hAtt*aDef,.15,4.2),lamA=clamp(la*aAtt*hDef,.15,4.2);
   const conf=Math.min(.72,(H.h.n/(H.h.n+10))*(A.a.n/(A.a.n+10)));
   const pmf=(l,max=12)=>{const q=[Math.exp(-l)];for(let i=1;i<=max;i++)q[i]=q[i-1]*l/i;return q};
-  const ph=pmf(lamH),pa=pmf(lamA);let one=0,draw=0,two=0,gg=0;
+  const ph=pmf(lamH),pa=pmf(lamA);let one=0,draw=0,two=0;
   for(let i=0;i<ph.length;i++)for(let j=0;j<pa.length;j++){
-    const z=ph[i]*pa[j];if(i>j)one+=z;else if(i===j)draw+=z;else two+=z;if(i>0&&j>0)gg+=z;
+    const z=ph[i]*pa[j];if(i>j)one+=z;else if(i===j)draw+=z;else two+=z;
   }
   const totalP=(line,over=true)=>{
     let p=0;for(let i=0;i<ph.length;i++)for(let j=0;j<pa.length;j++)if(over?i+j>line:i+j<line)p+=ph[i]*pa[j];return p;
   };
-  return{home:lamH,away:lamA,total:lamH+lamA,one,draw,two,gg,conf,nH:H.h.n,nA:A.a.n,totalP};
+  return{home:lamH,away:lamA,total:lamH+lamA,one,draw,two,conf,nH:H.h.n,nA:A.a.n,totalP};
 }
 function blendProbability(emp,model,confidence){
   if(!emp||!Number.isFinite(model))return emp;
@@ -1171,6 +1162,19 @@ function eventDecay(st,f){
   const l=st.league;for(const k of Object.keys(l))l[k]*=f;
   for(const t of st.teams.values())for(const k of Object.keys(t))t[k]*=f;
 }
+function eventK(keyH,line=null){
+  // K aggiornati dopo il confronto Probability Engine: cartellini e corner K10.
+  const specific={
+    HS:{'21.5':5,'23.5':3,'25.5':3},
+    HF:{'21.5':5,'25.5':8},
+    HY:{'3.5':10,'4.5':10},
+    HC:{default:10}
+  };
+  const value=specific[keyH]?.[String(line)];
+  if(value!==undefined)return value;
+  if(keyH==='HY'||keyH==='HC')return 10;
+  return keyH==='HS'?5:keyH==='HF'?8:8;
+}
 function eventRaw(st,home,away,keyH,keyA,k=8){
   const l=st.league,lh=l.hN?l.hF/l.hN:0,la=l.aN?l.aF/l.aN:0;
   if(lh<=0||la<=0)return null;
@@ -1181,12 +1185,16 @@ function eventRaw(st,home,away,keyH,keyA,k=8){
   const muH=lh*(hF/lh)*(aA/lh),muA=la*(aF/la)*(hA/la);
   return{home:Math.max(.05,muH),away:Math.max(.05,muA),raw:Math.max(.05,muH+muA)};
 }
-function eventForecast(home,away,keyH,keyA,targetDate){
-  const cacheKey=[DB.length,targetDate,home,away,keyH,keyA].join('|');
+function eventForecast(home,away,keyH,keyA,targetDate,kOverride=null){
+  const k=kOverride===null?eventK(keyH):Math.max(0,kOverride);
+  const cacheKey=[DB.length,targetDate,home,away,keyH,keyA,k].join('|');
   if(EVENT_CACHE.has(cacheKey))return EVENT_CACHE.get(cacheKey);
+  const stateKey=['S',DB.length,targetDate,keyH,keyA,k].join('|');
+  let st=EVENT_CACHE.get(stateKey);
+  if(!st){
   const data=DB.filter(m=>m.Date&&m.Date<targetDate&&m[keyH]!=null&&m[keyH]!==''&&m[keyA]!=null&&m[keyA]!==''&&Number.isFinite(+m[keyH])&&Number.isFinite(+m[keyA]))
     .slice().sort((a,b)=>a.Date.localeCompare(b.Date)||a.HomeTeam.localeCompare(b.HomeTeam)||a.AwayTeam.localeCompare(b.AwayTeam));
-  const st=eventState();let lastDate=null;
+  st=eventState();let lastDate=null;
   for(let i=0;i<data.length;){
     const d=data[i].Date,group=[];
     while(i<data.length&&data[i].Date===d)group.push(data[i++]);
@@ -1196,7 +1204,7 @@ function eventForecast(home,away,keyH,keyA,targetDate){
     }
     const errs=[];
     for(const m of group){
-      const raw=eventRaw(st,m.HomeTeam,m.AwayTeam,keyH,keyA);
+      const raw=eventRaw(st,m.HomeTeam,m.AwayTeam,keyH,keyA,k);
       if(raw)errs.push(+m[keyH]+ +m[keyA]-raw.raw);
     }
     for(const m of group){
@@ -1212,7 +1220,9 @@ function eventForecast(home,away,keyH,keyA,targetDate){
     const days=Math.max(0,(Date.parse(targetDate+'T00:00:00Z')-Date.parse(lastDate+'T00:00:00Z'))/86400000);
     eventDecay(st,Math.pow(.5,days/240));
   }
-  const raw=eventRaw(st,home,away,keyH,keyA);
+    EVENT_CACHE.set(stateKey,st);
+  }
+  const raw=eventRaw(st,home,away,keyH,keyA,k);
   if(!raw)return null;
   const er=st.errors,weights=er.map((_,i)=>Math.pow(.5,(er.length-1-i)/30));
   const bias=er.length?er.reduce((z,e,i)=>z+e*weights[i],0)/(weights.reduce((a,b)=>a+b,0)+5):0;
@@ -1244,19 +1254,21 @@ function eventProbability(model,key,line){
 }
 
 function renderCore(){
-  $('stale').hidden=true;
-  const h=$('home').value,a=$('away').value,out=$('out');
+  if(!SIM)$('stale').hidden=true;
+  const h=SIM?SIM.h:$('home').value,a=SIM?SIM.a:$('away').value,out=$('out');
+  if(SIM&&(!DB.length||!h||!a||h===a))return null;
   if(!DB.length){out.innerHTML='';return}
   if(!h||!a||h===a){out.innerHTML='<p class="warn">Scegli due squadre diverse.</p>';return}
   const S=samples(h,a),T=val('thr',50)/100;
   decorate(S,h,a);
   const base=prob(S,()=>true);
-  if(!base){out.innerHTML='<p class="warn">Nessuna partita con questi filtri e pesi.</p>';return}
+  if(!base){if(SIM)return null;out.innerHTML='<p class="warn">Nessuna partita con questi filtri e pesi.</p>';return}
   const cards=[],picks=[],marketProbabilities=[];
   const pm=poissonModel(h,a);
-  const targetDate=$('matchDate').value||new Date().toISOString().slice(0,10);
+  const targetDate=SIM?SIM.date:$('matchDate').value||new Date().toISOString().slice(0,10);
   const eventModels={HS:eventForecast(h,a,'HS','AS',targetDate),HF:eventForecast(h,a,'HF','AF',targetDate),HY:eventForecast(h,a,'HY','AY',targetDate),HST:eventForecast(h,a,'HST','AST',targetDate),HC:eventForecast(h,a,'HC','AC',targetDate)};
-  const adj=refAdjust(),cross=crosses(h,a),ctx=context();
+  // nel backtest niente arbitro né assenti: non esistono dati storici senza informazioni future
+  const adj=SIM?null:refAdjust(),cross=SIM?{pool:[]}:crosses(h,a),ctx=SIM?{home:0,goals:0,x:{},note:''}:context();
   if(adj&&!$('refOk').checked){adj.goals/=2;adj.home/=2}
   const corr={home:(adj?.home||0)+ctx.home,goals:(adj?.goals||0)+ctx.goals};
   const goalSum=prob(S,()=>true)&&(()=>{
@@ -1282,17 +1294,6 @@ function renderCore(){
   cards.push(card('Esito (1, X, 2 e doppia chance)',[...single,...dbl],`${base.n} partite`));
   pick('Esito',best(single).p>=T?best(single):best(dbl));
 
-  const gg=v=>v.m.FTHG>0&&v.m.FTAG>0;
-  const btts=[opt('GG (Gol)',gg),opt('NG (No Gol)',v=>!gg(v))];
-  if(pm){btts[0]=blendProbability(btts[0],pm.gg,pm.conf);btts[1].p=1-btts[0].p}
-  if(corr.goals&&goalSum>0){
-    const gg_=l=>(1-Math.exp(-l/2))**2;
-    btts[0].p=clamp(btts[0].p+gg_(Math.max(.1,goalSum+corr.goals))-gg_(goalSum),.01,.99);
-    btts[1].p=1-btts[0].p;
-  }
-  cards.push(card('Gol / No Gol',btts,`${base.n} partite`));
-  pick('Gol / No Gol',best(btts));
-
   for(const[name,x,y,lines,width]of MARKETS){
     const t=total(x,y),test=f=>v=>t(v)===null?null:f(t(v));
     const info=prob(S,test(()=>true));
@@ -1313,7 +1314,7 @@ function renderCore(){
       // Mantiene le correzioni pre-partita per assenze/fatica anche nel motore dedicato.
       const eventAdj=ctx.x?.[x]||0;
       const eventModelAdj={...eventModel,mean:Math.max(.1,eventModel.mean+eventAdj)};
-      lines.forEach((l,i)=>{const ep=eventProbability(eventModelAdj,x,l);if(ep!=null)over[i].p=ep;under[i].p=1-over[i].p});
+      lines.forEach((l,i)=>{const lineK=eventK(x,l);const lineModel=lineK===eventK(x)?eventModelAdj:eventForecast(h,a,x,y,targetDate,lineK);const lineAdj=lineModel?{...lineModel,mean:Math.max(.1,lineModel.mean+eventAdj)}:null;const ep=eventProbability(lineAdj||eventModelAdj,x,l);if(ep!=null)over[i].p=ep;under[i].p=1-over[i].p});
     }
     // Precedenti Arbitro × Squadre: dopo il motore eventi, che altrimenti li sovrascrive
     const cv=['FTHG','HF','HY'].includes(x)?totals(cross.pool,x,y):[],cw=crossW(cv.length);
@@ -1338,6 +1339,7 @@ function renderCore(){
   }
 
   picks.sort((x,y)=>y.p-x.p);
+  if(SIM)return{p:single.map(o=>o.p),picks,marketProbs:marketProbabilities,pm};
   const now=new Date(),date=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
   LAST={date,targetDate:$('matchDate').value||date,savedAt:new Date().toISOString(),h,a,mode:$('mode').value,k:kS(),picks:picks.map(({market,label,p})=>({market,label,p,ss:p<T})),marketProbs:marketProbabilities,eventModels:Object.fromEntries(Object.entries(eventModels).map(([k,v])=>[k,v?{home:v.home,away:v.away,mean:v.mean,bias:v.bias,alpha:v.alpha}:null]))};
   const ns=S.map(c=>new Set(c.subs.flat().map(v=>v.m)).size);
@@ -1352,7 +1354,7 @@ ${ctx.note?`<p class="mut">${esc(ctx.note)}</p>`:''}
 <button type="button" id="saveLog">Salva pronostico</button>
 ${pm?`<p><b>λ gol attesi:</b> ${pm.home.toFixed(2)} casa · ${pm.away.toFixed(2)} trasferta. <b>Punteggi più probabili:</b> ${scoreGrid(pm.home,pm.away).map(x=>`${x.score} (${pct(x.p)})`).join(' · ')}</p><h4>Matrice dei punteggi esatti (0–5)</h4>${scoreMatrixHtml(pm.home,pm.away)}`:''}
 <div class="scroll"><table><tr><th>Blocco</th><th>Partite</th><th>Peso scelto</th><th>Peso effettivo</th></tr>${blocks}</table></div>
-${adj?`<p class="mut">Arbitro: <b>${esc(adj.r.name)}</b>, ${adj.r.n} partite${adj.r.n<25?' (campione piccolo)':''}. Media gol ${adj.r.goals.toFixed(2)} contro ${adj.r.league.toFixed(2)} di lega; vittorie in casa ${adj.r.home.toFixed(0)}% contro ${adj.homeAvg.toFixed(0)}%. Correzione applicata: ${adj.goals>=0?'+':''}${adj.goals.toFixed(2)} gol, ${adj.home>=0?'+':''}${(adj.home*100).toFixed(1)} punti sull'1. Vale solo per Esito, Gol/No Gol e Over/Under gol; la fascia gol più frequente resta quella storica.</p>`:''}
+${adj?`<p class="mut">Arbitro: <b>${esc(adj.r.name)}</b>, ${adj.r.n} partite${adj.r.n<25?' (campione piccolo)':''}. Media gol ${adj.r.goals.toFixed(2)} contro ${adj.r.league.toFixed(2)} di lega; vittorie in casa ${adj.r.home.toFixed(0)}% contro ${adj.homeAvg.toFixed(0)}%. Correzione applicata: ${adj.goals>=0?'+':''}${adj.goals.toFixed(2)} gol, ${adj.home>=0?'+':''}${(adj.home*100).toFixed(1)} punti sull'1. Vale solo per Esito e Over/Under gol; la fascia gol più frequente resta quella storica.</p>`:''}
 ${base.n<15?'<p class="warn">Campione piccolo: le percentuali sono poco affidabili.</p>':''}
 <div class="scroll"><table class="picks"><tr><th>Mercato</th><th>Selezione</th><th>Frequenza</th><th>N</th><th>Note</th></tr>
 ${picks.map(p=>`<tr class="${p.p>MIN_SHOW?'':'low'}"><td>${SHORT[p.market]||p.market}</td><td><b>${p.label}</b></td><td${p.p<T?' class="ss"':''}>${pct(p.p)}${p.p<T?' (s.s.)':''}</td><td>${p.n}<br><small class="mut">${rel(p.ne)}</small></td><td>${p.extra}</td></tr>`).join('')}</table></div>
@@ -1395,7 +1397,7 @@ $('out').addEventListener('click',e=>{
   const target=new Date((LAST.targetDate||LAST.date)+'T00:00:00');
   if(!LAST.targetDate||!Number.isFinite(+target)||target<=today){alert('Per il test prospettico scegli una Data partita futura (da domani in poi), poi ricalcola e salva.');return}
   if(DB.some(m=>m.Date===LAST.targetDate&&m.HomeTeam===LAST.h&&m.AwayTeam===LAST.a)){alert('La partita risulta già presente nello storico: non può entrare nel test prospettico.');return}
-  LOG.unshift({...LAST,predictionId:`${LAST.targetDate}|${LAST.h}|${LAST.a}|${LAST.savedAt}`});saveLog();renderLog();e.target.textContent='Salvato';e.target.disabled=true;
+  LOG.unshift({...LAST,ver:'V20',predictionId:`${LAST.targetDate}|${LAST.h}|${LAST.a}|${LAST.savedAt}`});saveLog();renderLog();e.target.textContent='Salvato';e.target.disabled=true;
 });
 $('exportLog').onclick=()=>{
   const payload={schema:1,exportedAt:new Date().toISOString(),source:'Match Analyst prospective log',records:LOG};
@@ -1493,7 +1495,7 @@ const hNum=v=>{const x=Number(String(v??'').trim().replace(',','.'));return Numb
 function hHeaderMap(head){return Object.fromEntries(head.map((x,i)=>[String(x||'').trim(),i]));}
 function hCell(row,map,key){const i=map[key];return i==null?'':String(row[i]??'').trim()}
 function hOddsFor(row,map,prefix){
-  const get=(base)=>hNum(hCell(row,map,prefix+base));
+  const get=(col)=>hNum(hCell(row,map,col));
   // Prefer closing odds market-by-market; if a closing cell is blank, fall back to pre-closing.
   const pick=(closeKey,openKey)=>get(closeKey)||get(openKey);
   const h=pick(prefix+'CH',prefix+'H'),d=pick(prefix+'CD',prefix+'D'),a=pick(prefix+'CA',prefix+'A');
@@ -1534,7 +1536,7 @@ $('histOddsImport').onclick=async()=>{
 $('histOddsClear').onclick=()=>{if(!confirm('Eliminare tutte le quote storiche importate?'))return;HIST_ODDS=[];HIST_PENDING.clear();histQueueStatus();hSave();$('histOddsOut').innerHTML='';$('histOddsStatus').textContent='Archivio quote storiche azzerato.'};
 function hRoiCalc(){
   const out=$('histOddsOut');if(!HIST_ODDS.length){out.innerHTML='<p class="mut">Importa prima i CSV.</p>';return}
-  if(!BT_RECORDS.length){out.innerHTML='<p class="warn">Prima esegui “Esegui backtest su tutti i dati”: servono probabilità generate cronologicamente.</p>';return}
+  if(!BT_RECORDS.length){out.innerHTML='<p class="warn">Prima esegui “Esegui backtest” con “Tutto l’archivio”: servono probabilità generate cronologicamente.</p>';return}
   const seasonMode=$('roiSeasonFilter')?.value||'complete';
   const minN=Number($('roiMinBets')?.value||30);
   const inPeriod=s=>seasonMode==='all'||(seasonMode==='holdout'?s==='2026/27':s!=='2026/27'&&s>='2018/19'&&s<='2025/26');
@@ -1571,13 +1573,13 @@ function hRoiCalc(){
   const fmtProfit=x=>(x.profit>=0?'+':'')+x.profit.toFixed(2);
   const table=visible.map(r=>`<tr><td>${esc(r.book)}</td><td>${esc(r.season)}</td><td>${esc(r.market)}</td><td>${r.n}</td><td>${(r.wins/r.n*100).toFixed(1)}%</td><td>${fmtProfit(r)}</td><td>${fmtROI(r)}</td></tr>`).join('');
   const seasonRows=[...new Set(HIST_ODDS.filter(m=>inPeriod(m.season)).map(m=>m.season))].sort().map(se=>{const ms=HIST_ODDS.filter(m=>m.season===se),pr=ms.filter(m=>pred.has(m.id)).length;return `<tr><td>${esc(se)}</td><td>${ms.length}</td><td>${pr}</td><td>${ms.length-pr}</td></tr>`}).join('');
-  const currentLabel=seasonMode==='complete'?'2018/19–2025/26 · stagioni complete':seasonMode==='holdout'?'2026/27 · holdout':'tutte le stagioni importate';
+  const currentLabel=seasonMode==='complete'?periodLabel():seasonMode==='holdout'?'2026/27 · holdout':'tutte le stagioni importate';
   const best=visible.filter(r=>r.n>=minN).slice().sort((a,b)=>(b.profit/b.stake)-(a.profit/a.stake)).slice(0,5);
   const worst=visible.filter(r=>r.n>=minN).slice().sort((a,b)=>(a.profit/a.stake)-(b.profit/b.stake)).slice(0,5);
   const rankRows=(arr)=>arr.length?arr.map(r=>`<tr><td>${esc(r.book)}</td><td>${esc(r.season)}</td><td>${esc(r.market)}</td><td>${r.n}</td><td>${fmtROI(r)}</td></tr>`).join(''):'<tr><td colspan="5">Nessun gruppo raggiunge il campione minimo.</td></tr>';
   out.innerHTML=`<div class="panel" style="padding:12px;border:1px solid var(--line);border-radius:12px;margin:12px 0"><h3>Risultato filtrato · ${currentLabel}</h3><div class="grid"><article><h4>ROI bookmaker aggregato</h4><b>${fmtROI(all)}</b><p class="mut">${fmtProfit(all)} unità · ${all.n} puntate</p></article><article><h4>Portafoglio simulato · migliore EV</h4><b>${fmtROI(port)}</b><p class="mut">${fmtProfit(port)} unità · ${port.n} puntate</p></article><article><h4>Partite con previsione</h4><b>${matched}</b><p class="mut">su ${filteredMatches} partite importate nel periodo</p></article></div></div>
   <p class="mut"><b>Come leggere:</b> “ROI bookmaker aggregato” somma una puntata per bookmaker/mercato/partita e può contare più volte la stessa partita. “Portafoglio simulato” sceglie una sola quota con EV massimo per partita e mercato (massimo due giocate per partita: una 1X2 e una Over/Under). Entrambi usano stake fisso di 1 unità e quote archiviate.</p>
-  <p class="warn"><b>Limite metodologico V11:</b> le probabilità sono generate walk-forward con parametri fissati ex ante, ma il ROI resta retrospettivo e dipende dalla copertura e dalla qualità delle quote importate. Il confronto storico non equivale a una prova prospettica indipendente né garantisce rendimento. Valutare separatamente 2026/27 e non selezionare strategie sulla base dei soli migliori gruppi storici.</p>
+  <p class="warn"><b>Limite metodologico:</b> le probabilità sono generate walk-forward con parametri fissati ex ante, ma il ROI resta retrospettivo e dipende dalla copertura e dalla qualità delle quote importate. Il confronto storico non equivale a una prova prospettica indipendente né garantisce rendimento. Valutare separatamente 2026/27 e non selezionare strategie sulla base dei soli migliori gruppi storici.</p>
   <h3>Copertura previsioni per stagione</h3><div class="scroll"><table><tr><th>Stagione</th><th>Quote importate</th><th>Previsioni abbinate</th><th>Senza previsione</th></tr>${seasonRows}</table></div>
   <h3>Classifica bookmaker / stagione / mercato</h3><p class="mut">Mostrate ${visible.length} righe con almeno ${minN} scommesse; il riepilogo sopra include tutti i campioni.</p><div class="scroll"><table><thead><tr><th>Bookmaker</th><th>Stagione</th><th>Mercato</th><th>Scommesse</th><th>Win%</th><th>Profitto</th><th>ROI</th></tr></thead><tbody>${table||'<tr><td colspan="7">Nessun gruppo raggiunge il campione minimo selezionato.</td></tr>'}</tbody></table></div>
   <h3>Migliori 5 gruppi · campione minimo ${minN}</h3><div class="scroll"><table><tr><th>Bookmaker</th><th>Stagione</th><th>Mercato</th><th>N</th><th>ROI</th></tr>${rankRows(best)}</table></div>
@@ -1781,7 +1783,6 @@ qRender(qSync());
 if(Q.auto&&Q.key&&Date.now()-Q.at>6*36e5)qUpdate();
 
 </script>
-
 
 
 
