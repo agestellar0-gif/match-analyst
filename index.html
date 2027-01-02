@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Match Analyst V20 · motore previsionale</title>
+<title>Match Analyst V26.1 · motore previsionale</title>
 <style>
 :root{--bg:#050a07;--card:#0d1711;--ink:#e8f5ec;--mut:#8fae9b;--line:#1f3a2a;--acc:#4f8f6a;--good:#22e06b;--warn:#2c2a10;color-scheme:dark}
 *{box-sizing:border-box}
@@ -80,17 +80,6 @@ td:first-child,th:first-child{text-align:left}
   .picks th:nth-child(5){width:21%}
 }
 
-/* V7: accesso rapido mobile all'importazione quote */
-.quick-import{margin:14px 0;padding:14px;border:2px solid var(--good);border-radius:12px;background:linear-gradient(135deg,#102719,#0d1711);box-shadow:0 6px 24px #0006}
-.quick-import p{margin:6px 0 10px}
-#topImportQuotes{display:block;width:100%;min-height:58px;padding:14px 16px;border-radius:10px;font-size:18px;font-weight:900;letter-spacing:.2px;touch-action:manipulation}
-#topImportQuotes:active{transform:scale(.99)}
-#roiSeasonFilter,#roiMinBets{width:100%;min-height:44px;padding:10px;border-radius:8px;background:var(--panel);color:var(--text);border:1px solid var(--line)}
-.quick-import .mut{font-size:12px}
-#histOddsFiles{display:block;width:100%;min-height:48px;padding:10px;margin:8px 0 12px}
-#histOddsImport,#histOddsCalc,#histOddsExport,#histOddsClear{min-height:44px;padding:10px 12px}
-#histOddsImport{font-weight:800}
-#histOddsStatus{overflow-wrap:anywhere;line-height:1.5}
 @media(max-width:600px){
  body{padding:10px;font-size:14px}
  section,.fold{margin:10px 0}
@@ -99,8 +88,6 @@ td:first-child,th:first-child{text-align:left}
  .row{display:grid;grid-template-columns:1fr;gap:9px;align-items:stretch}
  .row>button,.row>label{width:100%;min-width:0}
  button{min-height:42px}
- .quick-import{position:relative;padding:12px}
- #topImportQuotes{font-size:17px;min-height:56px}
  .grid{grid-template-columns:minmax(0,1fr)}
  .fold .row button{width:100%}
 }
@@ -138,6 +125,7 @@ td:first-child,th:first-child{text-align:left}
 <div class="field"><label for="awayQ" class="mut">Squadra in trasferta</label><input id="awayQ" role="combobox" aria-expanded="false" aria-controls="awayL" autocomplete="off" placeholder="Cerca…"><ul id="awayL" role="listbox" hidden></ul><select id="away" hidden></select></div>
 <label>Data partita<input type="date" id="matchDate"></label><label>Stagione<select id="season"></select></label>
 <div class="field"><label for="refQ" class="mut">Arbitro (opzionale)</label><input id="refQ" role="combobox" aria-expanded="false" aria-controls="refL" autocomplete="off" placeholder="Cerca…"><ul id="refL" role="listbox" hidden></ul><select id="ref" hidden></select></div>
+<label>Arbitro designato per i cartellini<select id="cardRef"><option value="">Non scelto (nessuna correzione)</option></select></label>
 </div>
 <div class="sliders">
 <label><span>Storico H2H<b id="wH2hV">20%</b></span><input type="range" id="wH2h" min="0" max="100" step="1" value="20"></label>
@@ -146,7 +134,7 @@ td:first-child,th:first-child{text-align:left}
 </div>
 <div class="row">
 <label>Partite di forma<input type="number" id="formN" min="1" value="6"></label>
-<label>Soglia di evidenziazione % (non garanzia)<input type="number" id="thr" min="50" max="99" value="70"></label>
+<label>Sicurezza minima della Sintesi % (non garanzia)<input type="number" id="thr" min="50" max="95" value="80"></label>
 <label><span><input type="checkbox" id="allTeams"> Mostra anche squadre non nell'ultima stagione</span></label>
 </div>
 <p class="mut">I tre pesi sommano sempre 100%. Forma unisce le ultime partite e il rendimento in casa (per chi ospita) e in trasferta (per chi viaggia). Classifica usa le partite tra squadre entro 3 posizioni da quelle attuali delle due scelte. Con meno di 5 partite un blocco pesa in proporzione meno.</p>
@@ -157,60 +145,22 @@ td:first-child,th:first-child{text-align:left}
 <div id="absBox"><div class="row"><label>Giornata<input type="number" id="md" min="1" max="38"></label><label>Squadra<select id="abTeam"></select></label><label>Cerca<input type="search" id="abQ" autocomplete="off"></label></div>
 <button type="button" id="abOut">Spunta gli assenti certi del file</button><div id="abSel"></div><div id="abList"></div></div>
 <label><span><input type="checkbox" id="useAbs" checked> Includi stats assenti nel calcolo</span></label>
-<p class="mut">Assenti: valgono se il menu della squadra è su «nessuna». Impatto nullo sotto 90 minuti, 7% dei minuti squadra o 10 minuti a presenza. Limiti gol: 0,08 per giocatore, 0,15 per reparto, 0,25 per squadra; massimo 5 punti di vittoria. Falli, gialli, tiri e corner cambiano solo se i dati esistono per assente e sostituti. Valori non tarati. Assenze lievi / pesanti: −1,5 / −4 punti di vittoria e −0,03 / −0,08 gol. Fatica: −1,5 punti e −0,03 gol. Arbitro non confermato: correzione della tabella aggregata dimezzata.</p></details>
+<p class="mut">Assenti: valgono se il menu della squadra è su «nessuna». Impatto nullo sotto 90 minuti, 7% dei minuti squadra o 10 minuti a presenza. Limiti gol: 0,08 per giocatore, 0,15 per reparto, 0,25 per squadra; massimo 5 punti di vittoria. Falli, cartellini e tiri cambiano solo se i dati esistono per assente e sostituti. Valori non tarati. Assenze lievi / pesanti: −1,5 / −4 punti di vittoria e −0,03 / −0,08 gol. Fatica: −1,5 punti e −0,03 gol. Arbitro non confermato: correzione della tabella aggregata dimezzata.</p></details>
 <button type="button" id="go">Calcola</button>
 </section>
 
 <details class="fold"><summary><h2>Storico pronostici e test prospettico</h2></summary><p class="mut">Per una verifica prospettica, imposta Data partita su una data futura, calcola e salva il pronostico prima della giornata. Lo storico esportabile conserva probabilità e orario di registrazione.</p><div class="row"><button type="button" id="exportLog">Esporta storico pronostici JSON</button></div><div id="logBox"></div></details>
 
 <p id="stale" class="warn" hidden>Hai modificato dati o parametri: premi Calcola per aggiornare i risultati.</p>
-<details class="fold"><summary><h2>Quote, valore economico e registro</h2></summary>
-<div class="row"><label>Chiave The Odds API<input type="password" id="qKey" autocomplete="off"></label><label>Bookmaker preferito<select id="qBook"></select></label></div>
-<label><span><input type="checkbox" id="qAuto"> Aggiorna all'apertura (al massimo ogni 6 ore)</span></label>
-<div class="row"><button type="button" id="qNow">Aggiorna quote</button><button type="button" id="qExport">Esporta registro CSV</button></div>
-<p class="mut">La chiave resta in questo browser. Ogni registrazione conserva il bookmaker, la prima quota rilevata, le rilevazioni successive e l'ultima quota disponibile. Il confronto economico usa le probabilità del modello e le quote decimali.</p>
-<p id="qStatus" class="mut"></p><div id="qList"></div>
-<hr>
-<h3>Quote manuali per mercati statistici</h3>
-<p class="mut">The Odds API configurata qui fornisce 1X2 e totale gol. Per tiri, falli e cartellini puoi registrare manualmente linea e quote, senza confonderle con le quote automatiche.</p>
-<div class="row">
-<label>Mercato<select id="qStatMarket"><option value="Tiri totali">Tiri totali</option><option value="Falli commessi">Falli commessi</option><option value="Cartellini gialli">Cartellini gialli</option><option value="Tiri in porta">Tiri in porta</option><option value="Corner">Corner</option></select></label>
-<label>Linea<input id="qStatLine" type="number" step="0.5" placeholder="Es. 24.5"></label>
-</div>
-<div class="row">
-<label>Quota Over<input id="qStatOver" type="number" min="1.01" step="0.01" placeholder="1.90"></label>
-<label>Quota Under<input id="qStatUnder" type="number" min="1.01" step="0.01" placeholder="1.90"></label>
-<label>Bookmaker<input id="qStatBook" type="text" placeholder="Nome bookmaker"></label>
-</div>
-<button type="button" id="qStatSave">Registra quote statistiche</button>
-<p class="mut">Le quote manuali sono associate alla partita selezionata e salvate separatamente per bookmaker e linea.</p>
-</details>
+
 <div id="out"></div>
 <details class="fold"><summary><h2>Controllo dati</h2></summary><div id="dataCheck"></div></details>
 <details class="fold" id="backtestingSection"><summary><h2>Backtesting cronologico &amp; calibrazione</h2><span class="mut">Simulazione senza dati futuri</span></summary>
-<p class="mut">Validazione walk-forward con lo stesso motore di “Calcola”: per ogni partita usa solo incontri di date precedenti, con le impostazioni attuali e senza arbitro né assenti.</p>
-<div class="row"><label>Partite da testare<select id="btSize"><option value="160">Ultime 160 (veloce)</option><option value="540" selected>Ultime 540</option><option value="0">Tutto l’archivio (lento, necessario per il ROI completo)</option></select></label><button type="button" id="runBacktest">Esegui backtest</button><span id="btStatus" class="mut">Non ancora eseguito.</span></div>
+<p class="mut">Validazione walk-forward con lo stesso motore di “Calcola”: per ogni partita usa solo incontri di date precedenti, con le impostazioni attuali e senza assenti; l’arbitro designato è usato solo per i cartellini, dove è noto (2023/24 – aprile 2026).</p>
+<div class="row"><label>Partite da testare<select id="btSize"><option value="160">Ultime 160 (veloce)</option><option value="540" selected>Ultime 540</option><option value="0">Tutto l’archivio (lento)</option></select></label><button type="button" id="runBacktest">Esegui backtest</button><span id="btStatus" class="mut">Non ancora eseguito.</span></div>
 <div id="btOut"></div>
 
-<details class="fold" id="historicalOddsSection"><summary><h3>Archivio quote bookmaker storiche · import CSV</h3></summary>
-<p>Importa i CSV Serie A di Football-Data (I1). Per includere anche il 2018/19, carica prima il relativo CSV nella sezione iniziale “Aggiorna con CSV di football-data.co.uk”: così aggiungi risultati e squadre al database. Poi importa qui i CSV quote. Il modulo abbina data e squadre, usa le quote di chiusura quando presenti (colonne con suffisso C) e altrimenti le quote pre-chiusura. Infine esegui il backtest cronologico qui sopra e calcola il ROI.</p>
-<p><a href="https://www.football-data.co.uk/italym.php" target="_blank" rel="noopener">Apri archivio CSV Serie A Football-Data</a></p>
-<label>Seleziona i CSV I1 delle stagioni da analizzare (selezione multipla)<input id="histOddsFiles" type="file" accept=".csv,text/csv" multiple></label>
-<p id="histOddsQueue" class="mut" aria-live="polite">File in attesa: 0. Tocca Scegli file e seleziona i CSV da importare.</p>
-<div class="row"><button type="button" id="histOddsImport">Importa tutti i CSV aggiunti</button><button type="button" id="histOddsClear">Azzera archivio importato</button><button type="button" id="histOddsCalc">Calcola ROI storico</button><button type="button" id="histOddsExport">Esporta archivio abbinato CSV</button></div>
-<p id="histOddsStatus" class="mut">Nessun CSV storico importato.</p>
-<div class="panel" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px">
-<h3>Filtri e controlli ROI</h3>
-<div class="row">
-<label>Periodo<select id="roiSeasonFilter"><option value="complete" selected>Stagioni complete</option><option value="holdout">Solo 2026/27 · holdout</option><option value="all">Tutte le stagioni importate</option></select></label>
-<label>Campione minimo per classifica<select id="roiMinBets"><option value="1">1 scommessa (esplorativo)</option><option value="10">10 scommesse</option><option value="30" selected>30 scommesse</option><option value="50">50 scommesse</option><option value="100">100 scommesse</option></select></label>
-</div>
-<p class="mut">Il filtro del campione minimo agisce sulle righe della classifica, non elimina le puntate dal calcolo aggregato. Il riepilogo distingue tutte le puntate bookmaker dal portafoglio simulato con una sola quota migliore per partita e mercato.</p>
-<p class="mut"><b>Contesto storico:</b> il backtest separa epoche IFAB e periodi COVID/pubblico nella diagnostica. Le etichette sono descrittive; non vengono applicati aggiustamenti causali arbitrari. Le previsioni sono walk-forward con parametri fissati ex ante.</p>
-</div>
-<div id="histOddsOut"></div>
-<p class="mut">Il ROI storico qui calcolato riguarda 1X2 e Over/Under 2.5, i mercati per cui il CSV fornisce quote bookmaker confrontabili. Non sono presenti quote storiche standardizzate per tiri, falli, cartellini e corner. La validazione Il backtest usa iperparametri fissati ex ante e aggiornamento walk-forward; resta comunque un backtest retrospettivo sul database disponibile, non una prova prospettica né una garanzia di rendimento.</p>
-</details>
+
 </details>
 
 
@@ -234,21 +184,47 @@ const SEED=[["2026-08-22","2026/27","Inter","Monza",4,1,13,7,5,3,3,3,5,14,2,2],[
   m.FTR=m.FTHG>m.FTAG?'H':m.FTHG<m.FTAG?'A':'D';
   return m;
 });
+// cartellini rossi delle partite incorporate (le altre: zero), fonte football-data.co.uk
+const REDS={"2026-09-05RomaAtalanta":[0,1],"2026-09-12GenoaFrosinone":[1,0],"2026-10-11ComoRoma":[0,1],"2026-10-11LazioMonza":[0,1],"2026-10-12AtalantaVenezia":[1,0],"2026-10-25LecceJuventus":[1,0],"2026-10-27SassuoloLazio":[1,0],"2026-11-01LazioCagliari":[0,1],"2026-11-01JuventusNapoli":[0,1],"2026-11-07RomaSassuolo":[1,0],"2026-11-29ComoJuventus":[0,1],"2026-12-06LazioAtalanta":[1,0],"2026-12-06MilanParma":[0,1],"2026-12-07VeneziaSassuolo":[0,1],"2026-12-07FiorentinaCagliari":[0,1],"2026-12-13InterTorino":[0,1],"2026-12-20FiorentinaBologna":[1,0],"2025-08-23SassuoloNapoli":[1,0],"2025-08-24JuventusParma":[1,0],"2025-09-15ComoGenoa":[1,0],"2025-09-21LazioRoma":[2,0],"2025-09-27ComoCremonese":[1,0],"2025-09-27JuventusAtalanta":[0,1],"2025-09-28MilanNapoli":[1,0],"2025-10-05BolognaPisa":[0,1],"2025-10-19GenoaParma":[0,1],"2025-10-26FiorentinaBologna":[0,1],"2025-10-29InterFiorentina":[0,1],"2025-11-02ParmaBologna":[1,0],"2025-11-22CagliariGenoa":[0,1],"2025-11-29ParmaUdinese":[1,1],"2025-12-07CagliariRoma":[0,1],"2025-12-07LazioBologna":[1,0],"2025-12-08PisaParma":[1,0],"2025-12-13ParmaLazio":[0,2],"2025-12-14BolognaJuventus":[1,0],"2025-12-20LazioCremonese":[0,1],"2025-12-21FiorentinaUdinese":[0,1],"2025-12-21GenoaAtalanta":[1,0],"2026-01-04LazioNapoli":[2,1],"2026-01-10ComoBologna":[0,1],"2026-01-11LecceParma":[2,0],"2026-01-25GenoaBologna":[0,1],"2026-01-31CagliariVerona":[0,1],"2026-02-01ComoAtalanta":[0,1],"2026-02-07GenoaNapoli":[0,1],"2026-02-08BolognaParma":[1,1],"2026-02-08SassuoloInter":[1,0],"2026-02-13PisaMilan":[0,1],"2026-02-14ComoFiorentina":[1,0],"2026-02-14InterJuventus":[0,1],"2026-02-15ParmaVerona":[0,1],"2026-02-20SassuoloVerona":[0,1],"2026-02-21CagliariLazio":[1,0],"2026-02-22GenoaTorino":[0,1],"2026-03-01SassuoloAtalanta":[1,0],"2026-03-08LecceCremonese":[0,1],"2026-03-15PisaCagliari":[1,1],"2026-03-15ComoRoma":[0,1],"2026-04-04VeronaFiorentina":[1,1],"2026-04-05CremoneseBologna":[1,1],"2026-04-12GenoaSassuolo":[1,1],"2026-05-03SassuoloMilan":[0,1],"2026-05-09LazioInter":[1,0],"2026-05-10CremonesePisa":[0,2],"2026-05-10ParmaRoma":[1,0],"2026-05-17JuventusFiorentina":[0,1],"2026-05-17RomaLazio":[1,1],"2026-05-24NapoliUdinese":[0,1],"2026-05-24CremoneseComo":[3,0],"2026-05-24VeronaRoma":[1,0],"2024-08-17ParmaFiorentina":[0,1],"2024-08-24UdineseLazio":[1,0],"2024-08-31LecceCagliari":[1,0],"2024-08-31NapoliParma":[0,1],"2024-09-14MilanVenezia":[0,1],"2024-09-16ParmaUdinese":[1,0],"2024-09-20VeronaTorino":[1,0],"2024-09-21LecceParma":[1,1],"2024-09-27MilanLecce":[1,0],"2024-09-28BolognaAtalanta":[1,0],"2024-09-29ComoVerona":[0,1],"2024-10-05InterTorino":[0,1],"2024-10-06JuventusCagliari":[1,0],"2024-10-06BolognaParma":[0,1],"2024-10-06FiorentinaMilan":[0,1],"2024-10-19MilanUdinese":[1,0],"2024-10-19JuventusLazio":[0,1],"2024-10-20LecceFiorentina":[1,0],"2024-10-25UdineseCagliari":[0,1],"2024-10-27MonzaVenezia":[1,0],"2024-10-27FiorentinaRoma":[0,1],"2024-10-29LecceVerona":[0,2],"2024-10-30EmpoliInter":[1,0],"2024-10-30VeneziaUdinese":[0,1],"2024-10-31ComoLazio":[1,1],"2024-11-03VeronaRoma":[1,0],"2024-11-04LazioCagliari":[0,2],"2024-11-24ComoFiorentina":[1,0],"2024-11-24LazioBologna":[0,1],"2024-12-01UdineseGenoa":[1,0],"2024-12-21LecceLazio":[1,0],"2024-12-28ParmaMonza":[0,1],"2024-12-30BolognaVerona":[1,0],"2025-01-04VeronaUdinese":[1,0],"2025-01-05MonzaCagliari":[1,0],"2025-01-05RomaLazio":[0,1],"2025-01-10LazioComo":[1,0],"2025-01-19FiorentinaTorino":[0,1],"2025-01-19CagliariLecce":[0,1],"2025-01-19VeronaLazio":[1,0],"2025-01-20ComoUdinese":[1,1],"2025-01-26LazioFiorentina":[0,1],"2025-02-01BolognaComo":[0,1],"2025-02-02JuventusEmpoli":[0,1],"2025-02-08EmpoliMilan":[1,1],"2025-03-02RomaComo":[0,1],"2025-03-02MilanLazio":[1,0],"2025-03-09VeronaBologna":[1,0],"2025-03-15MilanComo":[0,1],"2025-03-16AtalantaInter":[1,1],"2025-03-29ComoEmpoli":[0,1],"2025-04-06TorinoVerona":[1,0],"2025-04-12VeneziaMonza":[1,0],"2025-04-23GenoaLazio":[1,1],"2025-04-27JuventusMonza":[1,0],"2025-04-28VeronaCagliari":[1,0],"2025-05-04EmpoliLazio":[1,1],"2025-05-04RomaFiorentina":[0,1],"2025-05-10LazioJuventus":[0,1],"2025-05-10EmpoliParma":[0,1],"2025-05-18FiorentinaBologna":[0,1],"2025-05-18RomaMilan":[0,1],"2025-05-23ComoInter":[1,0],"2025-05-25LazioLecce":[1,1],"2025-05-25UdineseFiorentina":[1,0],"2022-08-14FiorentinaCremonese":[0,1],"2022-08-14LazioBologna":[1,1],"2022-08-20UdineseSalernitana":[1,0],"2022-08-21EmpoliFiorentina":[1,0],"2022-08-21BolognaVerona":[1,0],"2022-08-27SpeziaSassuolo":[1,0],"2022-09-10SampdoriaMilan":[0,1],"2022-09-11BolognaFiorentina":[0,1],"2022-09-11SassuoloUdinese":[1,0],"2022-09-11JuventusSalernitana":[2,1],"2022-09-12EmpoliRoma":[1,0],"2022-09-18MonzaJuventus":[0,1],"2022-10-09SalernitanaVerona":[1,1],"2022-10-09RomaLecce":[0,1],"2022-10-15EmpoliMonza":[0,1],"2022-10-17LecceFiorentina":[1,0],"2022-10-23AtalantaLazio":[1,0],"2022-10-29NapoliSassuolo":[0,1],"2022-10-30SpeziaFiorentina":[1,0],"2022-10-31VeronaRoma":[1,0],"2022-11-05MilanSpezia":[1,0],"2022-11-06MonzaVerona":[0,1],"2022-11-08NapoliEmpoli":[0,1],"2022-11-10VeronaJuventus":[0,1],"2022-11-13MonzaSalernitana":[0,1],"2023-01-04UdineseEmpoli":[0,1],"2023-01-08SampdoriaNapoli":[1,0],"2023-01-15RomaFiorentina":[0,1],"2023-01-23InterEmpoli":[1,0],"2023-02-04SassuoloAtalanta":[0,2],"2023-02-11EmpoliSpezia":[1,1],"2023-02-19SalernitanaLazio":[1,0],"2023-02-25EmpoliNapoli":[0,1],"2023-02-26SalernitanaMonza":[0,1],"2023-03-05SpeziaVerona":[1,0],"2023-03-05RomaJuventus":[0,1],"2023-03-12RomaSassuolo":[1,0],"2023-03-19LazioRoma":[1,2],"2023-03-19InterJuventus":[1,1],"2023-04-02RomaSampdoria":[0,1],"2023-04-03EmpoliLecce":[1,0],"2023-04-14SpeziaLazio":[1,0],"2023-04-30CremoneseVerona":[1,0],"2023-04-30SassuoloEmpoli":[1,0],"2023-05-03SampdoriaTorino":[1,0],"2023-05-03MilanCremonese":[0,1],"2023-05-03MonzaRoma":[0,1],"2023-05-14FiorentinaUdinese":[1,1],"2023-05-19SassuoloMonza":[1,0],"2023-05-20CremoneseBologna":[0,1],"2023-05-21NapoliInter":[0,1],"2023-05-27SalernitanaUdinese":[0,1],"2023-05-28LazioCremonese":[1,0],"2023-06-02SassuoloFiorentina":[2,0],"2023-06-03EmpoliLazio":[1,0],"2023-06-04AtalantaMonza":[0,1],"2023-06-04RomaSpezia":[0,1],"2021-08-21VeronaSassuolo":[1,0],"2021-08-22BolognaSalernitana":[2,1],"2021-08-22NapoliVenezia":[1,0],"2021-08-22RomaFiorentina":[1,1],"2021-08-28LazioSpezia":[0,1],"2021-09-19LazioCagliari":[0,1],"2021-09-21FiorentinaInter":[1,0],"2021-09-23RomaUdinese":[1,0],"2021-09-27VeneziaTorino":[0,1],"2021-10-03BolognaLazio":[0,1],"2021-10-03VeronaSpezia":[0,1],"2021-10-16LazioInter":[1,0],"2021-10-17UdineseBologna":[1,0],"2021-10-18VeneziaFiorentina":[0,1],"2021-10-23BolognaMilan":[2,0],"2021-10-26VeneziaSalernitana":[1,0],"2021-10-27EmpoliInter":[1,0],"2021-10-30TorinoSampdoria":[0,1],"2021-10-31SalernitanaNapoli":[1,1],"2021-10-31RomaMilan":[0,1],"2021-11-01BolognaCagliari":[0,1],"2021-11-06JuventusFiorentina":[0,1],"2021-11-07UdineseSassuolo":[1,0],"2021-11-07NapoliVerona":[0,2],"2021-11-28MilanSassuolo":[1,0],"2021-12-02TorinoEmpoli":[1,0],"2021-12-02LazioUdinese":[1,2],"2021-12-05VeneziaVerona":[1,0],"2021-12-05SampdoriaLazio":[0,1],"2021-12-11UdineseMilan":[1,0],"2021-12-12SassuoloLazio":[1,0],"2021-12-13RomaSpezia":[1,0],"2021-12-18CagliariUdinese":[1,0],"2021-12-19FiorentinaSassuolo":[1,0],"2021-12-19TorinoVerona":[0,1],"2021-12-22VeneziaLazio":[1,0],"2022-01-06SampdoriaCagliari":[1,0],"2022-01-06SpeziaVerona":[1,0],"2022-01-06MilanRoma":[0,2],"2022-01-09EmpoliSassuolo":[1,0],"2022-01-09VeneziaMilan":[1,0],"2022-01-09RomaJuventus":[0,1],"2022-01-09VeronaSalernitana":[1,0],"2022-01-22GenoaUdinese":[1,0],"2022-01-23CagliariFiorentina":[0,1],"2022-01-23NapoliSalernitana":[0,1],"2022-01-23SpeziaSampdoria":[0,1],"2022-02-05RomaGenoa":[1,1],"2022-02-05InterMilan":[0,1],"2022-02-05FiorentinaLazio":[1,0],"2022-02-06AtalantaCagliari":[1,0],"2022-02-06VeneziaNapoli":[1,0],"2022-02-06UdineseTorino":[0,1],"2022-02-12TorinoVenezia":[0,1],"2022-02-13SassuoloRoma":[1,0],"2022-02-26SassuoloFiorentina":[0,1],"2022-02-27SpeziaRoma":[1,0],"2022-03-05RomaAtalanta":[1,1],"2022-03-05CagliariLazio":[0,1],"2022-03-12SalernitanaSassuolo":[0,1],"2022-03-13FiorentinaBologna":[0,1],"2022-03-13VeronaNapoli":[2,0],"2022-03-18GenoaTorino":[1,0],"2022-03-19NapoliUdinese":[0,1],"2022-03-20VeneziaSampdoria":[1,0],"2022-04-02SalernitanaTorino":[1,0],"2022-04-03FiorentinaEmpoli":[0,1],"2022-04-03UdineseCagliari":[0,1],"2022-04-16JuventusBologna":[0,2],"2022-05-01EmpoliTorino":[2,0],"2022-05-05SalernitanaVenezia":[0,1],"2022-05-08SalernitanaCagliari":[1,1],"2022-05-14RomaVenezia":[0,1],"2022-05-16SampdoriaFiorentina":[1,0],"2020-09-21MilanBologna":[0,1],"2020-09-27RomaJuventus":[0,1],"2020-09-28BolognaParma":[0,1],"2020-09-30UdineseSpezia":[0,1],"2020-10-04LazioInter":[1,1],"2020-10-17CrotoneJuventus":[0,1],"2020-10-18TorinoCagliari":[1,0],"2020-10-25CagliariCrotone":[0,1],"2020-11-01RomaFiorentina":[0,1],"2020-11-02VeronaBenevento":[0,1],"2020-11-07CagliariSampdoria":[0,1],"2020-11-08TorinoCrotone":[0,1],"2020-11-22UdineseGenoa":[0,1],"2020-11-22NapoliMilan":[1,0],"2020-11-28BeneventoJuventus":[0,1],"2020-12-05JuventusTorino":[1,0],"2020-12-06RomaSassuolo":[1,0],"2020-12-06CrotoneNapoli":[1,0],"2020-12-11SassuoloBenevento":[1,0],"2020-12-15BeneventoLazio":[1,0],"2020-12-16InterNapoli":[0,1],"2020-12-16VeronaSampdoria":[1,0],"2020-12-17RomaTorino":[0,1],"2020-12-22JuventusFiorentina":[1,0],"2020-12-23SampdoriaSassuolo":[1,0],"2021-01-03CagliariNapoli":[1,0],"2021-01-03SpeziaVerona":[1,0],"2021-01-03BeneventoMilan":[0,1],"2021-01-06CagliariBenevento":[1,0],"2021-01-06BolognaUdinese":[1,0],"2021-01-06NapoliSpezia":[0,1],"2021-01-10JuventusSassuolo":[0,1],"2021-01-16TorinoSpezia":[0,1],"2021-01-17CrotoneBenevento":[0,1],"2021-01-18CagliariMilan":[0,1],"2021-01-29TorinoFiorentina":[0,2],"2021-01-31SpeziaUdinese":[1,1],"2021-02-20SassuoloBologna":[0,1],"2021-02-21BeneventoRoma":[1,0],"2021-02-28CrotoneCagliari":[0,1],"2021-02-28NapoliBenevento":[1,0],"2021-03-07CrotoneTorino":[0,1],"2021-03-14MilanNapoli":[1,0],"2021-04-03MilanSampdoria":[0,1],"2021-04-03GenoaFiorentina":[0,1],"2021-04-03LazioSpezia":[2,0],"2021-04-10ParmaMilan":[0,1],"2021-04-17CrotoneUdinese":[0,1],"2021-04-18TorinoRoma":[0,1],"2021-04-22RomaAtalanta":[1,1],"2021-04-25AtalantaBologna":[0,1],"2021-04-26TorinoNapoli":[1,0],"2021-05-02SassuoloAtalanta":[1,1],"2021-05-08FiorentinaLazio":[0,1],"2021-05-12AtalantaBenevento":[0,1],"2021-05-15JuventusInter":[1,1],"2021-05-15RomaLazio":[0,1],"2021-05-16FiorentinaNapoli":[1,0],"2021-05-16BeneventoCrotone":[0,1],"2021-05-22CagliariGenoa":[0,1],"2021-05-23AtalantaMilan":[1,0],"2021-05-23SassuoloLazio":[1,0],"2019-08-25VeronaBologna":[1,0],"2019-08-26InterLecce":[0,1],"2019-09-01SassuoloSampdoria":[0,1],"2019-09-14InterUdinese":[0,1],"2019-09-15BresciaBologna":[1,0],"2019-09-15VeronaMilan":[1,1],"2019-09-21JuventusVerona":[0,1],"2019-09-22BolognaRoma":[0,1],"2019-09-25FiorentinaSampdoria":[0,1],"2019-09-25NapoliCagliari":[1,0],"2019-09-26TorinoMilan":[0,1],"2019-09-28SampdoriaInter":[0,1],"2019-09-29UdineseBologna":[0,1],"2019-09-29MilanFiorentina":[1,0],"2019-09-30ParmaTorino":[0,1],"2019-10-05SpalParma":[1,0],"2019-10-05GenoaMilan":[2,2],"2019-10-06BolognaLazio":[1,1],"2019-10-20SampdoriaRoma":[0,1],"2019-10-27AtalantaUdinese":[0,1],"2019-10-27FiorentinaLazio":[1,0],"2019-10-30JuventusGenoa":[1,2],"2019-10-30LazioTorino":[0,1],"2019-10-30SampdoriaLecce":[0,1],"2019-10-30UdineseRoma":[0,1],"2019-11-02RomaNapoli":[1,0],"2019-11-03AtalantaCagliari":[1,0],"2019-11-03VeronaBrescia":[0,1],"2019-11-09BresciaTorino":[1,0],"2019-11-10SampdoriaAtalanta":[0,1],"2019-11-24SampdoriaUdinese":[0,1],"2019-11-25LecceCagliari":[1,2],"2019-11-30GenoaTorino":[0,1],"2019-12-07AtalantaVerona":[0,1],"2019-12-07UdineseNapoli":[0,1],"2019-12-07LazioJuventus":[0,1],"2019-12-08LecceGenoa":[0,2],"2019-12-15BolognaAtalanta":[1,0],"2019-12-18SampdoriaJuventus":[1,0],"2019-12-21UdineseCagliari":[0,1],"2019-12-21TorinoSpal":[1,0],"2020-01-05BresciaLazio":[1,0],"2020-01-05SpalVerona":[1,0],"2020-01-18LazioSampdoria":[0,1],"2020-01-19BolognaVerona":[1,0],"2020-01-19BresciaCagliari":[1,0],"2020-01-25TorinoAtalanta":[2,0],"2020-01-26InterCagliari":[2,0],"2020-01-26SampdoriaSassuolo":[0,1],"2020-01-26VeronaLecce":[0,1],"2020-02-01SassuoloRoma":[0,1],"2020-02-02AtalantaGenoa":[0,1],"2020-02-02MilanVerona":[0,1],"2020-02-07RomaBologna":[1,0],"2020-02-08TorinoSampdoria":[1,0],"2020-02-15BolognaGenoa":[2,0],"2020-02-16JuventusBrescia":[0,1],"2020-02-16SampdoriaFiorentina":[1,1],"2020-02-22FiorentinaMilan":[1,0],"2020-03-08MilanGenoa":[0,1],"2020-03-08JuventusInter":[0,1],"2020-06-20VeronaCagliari":[1,1],"2020-06-22FiorentinaBrescia":[1,0],"2020-06-22BolognaJuventus":[0,1],"2020-06-24InterSassuolo":[1,0],"2020-06-26JuventusLecce":[0,1],"2020-06-27LazioFiorentina":[0,1],"2020-06-28ParmaInter":[1,1],"2020-07-01SpalMilan":[1,0],"2020-07-02RomaUdinese":[1,0],"2020-07-05InterBologna":[1,1],"2020-07-05CagliariAtalanta":[1,0],"2020-07-07LecceLazio":[0,1],"2020-07-12NapoliMilan":[0,1],"2020-07-18CagliariSassuolo":[1,0],"2020-07-21SassuoloMilan":[1,0],"2020-07-26JuventusSampdoria":[0,1],"2020-08-01BresciaSampdoria":[0,1],"2020-08-02GenoaVerona":[2,1],"2023-08-26VeronaRoma":[1,0],"2023-08-27NapoliSassuolo":[0,1],"2023-09-01RomaMilan":[0,1],"2023-09-17CagliariUdinese":[1,0],"2023-09-17MonzaLecce":[1,1],"2023-09-22LecceGenoa":[0,1],"2023-09-26JuventusLecce":[0,1],"2023-09-28MonzaBologna":[0,1],"2023-10-01UdineseGenoa":[1,0],"2023-10-07GenoaMilan":[1,1],"2023-10-22RomaMonza":[0,1],"2023-10-22BolognaFrosinone":[0,1],"2023-10-22MilanJuventus":[1,0],"2023-10-29NapoliMilan":[1,0],"2023-11-04AtalantaInter":[1,0],"2023-11-11LecceMilan":[0,1],"2023-12-02LazioCagliari":[0,1],"2023-12-03SassuoloRoma":[1,0],"2023-12-09VeronaLazio":[1,0],"2023-12-09AtalantaMilan":[0,1],"2023-12-10RomaFiorentina":[2,1],"2023-12-11CagliariSassuolo":[0,1],"2023-12-17UdineseSassuolo":[1,0],"2023-12-17LazioInter":[1,0],"2023-12-22SalernitanaMilan":[1,0],"2023-12-23InterLecce":[0,1],"2023-12-23VeronaCagliari":[0,1],"2023-12-23RomaNapoli":[0,2],"2024-01-06InterVerona":[0,1],"2024-01-07TorinoNapoli":[0,1],"2024-01-07SalernitanaJuventus":[1,0],"2024-01-13VeronaEmpoli":[1,0],"2024-01-27JuventusEmpoli":[1,0],"2024-02-03EmpoliGenoa":[0,1],"2024-02-16TorinoLecce":[0,1],"2024-02-18MonzaMilan":[0,1],"2024-02-22TorinoLazio":[0,1],"2024-02-24GenoaUdinese":[0,1],"2024-03-01LazioMilan":[3,0],"2024-03-02UdineseSalernitana":[1,0],"2024-03-02TorinoFiorentina":[1,0],"2024-03-10LecceVerona":[0,1],"2024-03-11LazioUdinese":[0,1],"2024-03-17JuventusGenoa":[1,0],"2024-03-30TorinoMonza":[0,1],"2024-04-06MilanLecce":[0,1],"2024-04-13TorinoJuventus":[1,0],"2024-04-14NapoliFrosinone":[1,0],"2024-04-22MilanInter":[2,1],"2024-04-28InterTorino":[0,1],"2024-04-28BolognaUdinese":[1,0],"2024-05-05CagliariLecce":[1,0],"2024-05-12VeronaTorino":[1,0],"2024-05-19SassuoloCagliari":[1,0],"2024-05-19UdineseEmpoli":[0,1],"2024-05-19RomaGenoa":[1,0],"2024-05-25JuventusMonza":[0,1]};
+SEED.forEach(m=>{const r=REDS[m.Date+m.HomeTeam+m.AwayTeam]||[0,0];m.HR=r[0];m.AR=r[1]});
 let USER=[],DB=[],BT_RECORDS=[];
 const mid=m=>m.Date+m.HomeTeam+m.AwayTeam;
 // unisce due versioni della stessa partita: un campo vuoto non cancella mai un dato esistente
 const mergeRec=(old,upd)=>{const r={...old};for(const[k,v]of Object.entries(upd))if((v!==null&&v!==undefined&&v!=='')||!(k in r))r[k]=v;if(r.FTHG!=null&&r.FTAG!=null)r.FTR=r.FTHG>r.FTAG?'H':r.FTHG<r.FTAG?'A':'D';return r};
-function merge(){const map=new Map();for(const m of [...SEED,...USER])map.set(mid(m),map.has(mid(m))?mergeRec(map.get(mid(m)),m):m);DB=[...map.values()].sort((a,b)=>b.Date.localeCompare(a.Date));EVENT_CACHE.clear();queueMicrotask(()=>{checkData();roiLabel()})}
-// stagioni concluse realmente presenti (stesso intervallo del filtro ROI)
-function periodLabel(){
-  const s=[...new Set(DB.map(m=>m.season))].filter(x=>x>='2018/19'&&x<='2025/26').sort();
-  return s.length?`${s.length} stagioni complete · ${s[0]}–${s[s.length-1]}`:'Stagioni complete (nessuna presente)';
+function merge(){const map=new Map();for(const m of [...SEED,...USER])map.set(mid(m),map.has(mid(m))?mergeRec(map.get(mid(m)),m):m);DB=[...map.values()].sort((a,b)=>b.Date.localeCompare(a.Date));
+  for(const m of DB){m.HCT=m.HY!=null&&m.HR!=null?m.HY+m.HR:null;m.ACT=m.AY!=null&&m.AR!=null?m.AY+m.AR:null}
+  EVENT_CACHE.clear();queueMicrotask(()=>{checkData();fillCardRefs()})}
+// ---- Arbitro e cartellini totali: correzione verificata (stima 2023/24-2024/25, controllo 2025/26) ----
+const CARD_REFS={"2025-02-01AtalantaTorino":"Marco Piccinini","2025-02-01BolognaComo":"Luca Massimi","2025-02-01MonzaVerona":"Davide Massa","2025-02-01UdineseVenezia":"Maurizio Mariani","2026-02-01ComoAtalanta":"Luca Pairetto","2026-02-01CremoneseInter":"Davide Massa","2026-02-01ParmaJuventus":"Francesco Fourneau","2026-02-01TorinoLecce":"Simone Sozza","2024-03-01LazioMilan":"Marco Di Bello","2025-03-01AtalantaVenezia":"Giuseppe Collu","2025-03-01NapoliInter":"Daniele Doveri","2025-03-01UdineseParma":"Fabio Maresca","2026-03-01CremoneseMilan":"Davide Massa","2026-03-01RomaJuventus":"Simone Sozza","2026-03-01SassuoloAtalanta":"Matteo Marchetti","2026-03-01TorinoLazio":"Rosario Abisso","2024-04-01BolognaSalernitana":"Ermanno Feliciani","2024-04-01CagliariVerona":"Daniele Doveri","2024-04-01InterEmpoli":"Federico Dionisi","2024-04-01LecceRoma":"Matteo Marcenaro","2024-04-01SassuoloUdinese":"Michael Fabbri","2023-09-01RomaMilan":"Antonio Rapuano","2023-09-01SassuoloVerona":"Marco Piccinini","2024-09-01FiorentinaMonza":"Andrea Colombo","2024-09-01GenoaVerona":"Giovanni Ayroldi","2024-09-01JuventusRoma":"Marco Guida","2024-09-01UdineseComo":"Alessandro Prontera","2023-10-01AtalantaJuventus":"Daniele Chiffi","2023-10-01BolognaEmpoli":"Fabio Maresca","2023-10-01RomaFrosinone":"Matteo Marchetti","2023-10-01UdineseGenoa":"Maurizio Mariani","2025-11-01CremoneseJuventus":"Daniele Chiffi","2025-11-01NapoliComo":"Luca Zufferli","2025-11-01UdineseAtalanta":"Michael Fabbri","2023-12-01MonzaJuventus":"Michael Fabbri","2024-12-01LecceJuventus":"Antonio Rapuano","2024-12-01ParmaLazio":"Luca Zufferli","2024-12-01TorinoNapoli":"Michael Fabbri","2024-12-01UdineseGenoa":"Gianluca Aureliano","2025-12-01BolognaCremonese":"Ermanno Feliciani","2026-01-02CagliariMilan":"Rosario Abisso","2024-02-02LecceFiorentina":"Antonio Giua","2025-02-02FiorentinaGenoa":"Giuseppe Collu","2025-02-02JuventusEmpoli":"Luca Zufferli","2025-02-02MilanInter":"Daniele Chiffi","2025-02-02RomaNapoli":"Michael Fabbri","2026-02-02UdineseRoma":"Juan Luca Sacchi","2024-03-02MonzaRoma":"Marco Piccinini","2024-03-02TorinoFiorentina":"Matteo Marchetti","2024-03-02UdineseSalernitana":"Gianluca Manganiello","2025-03-02BolognaCagliari":"Luca Zufferli","2025-03-02GenoaEmpoli":"Davide Massa","2025-03-02MilanLazio":"Gianluca Manganiello","2025-03-02MonzaTorino":"Antonio Rapuano","2025-03-02RomaComo":"Luca Pairetto","2026-03-02PisaBologna":"Ermanno Feliciani","2026-03-02UdineseFiorentina":"Luca Pairetto","2025-05-02TorinoVenezia":"Simone Sozza","2024-06-02AtalantaFiorentina":"Daniele Orsato","2023-09-02AtalantaMonza":"Matteo Marcenaro","2023-09-02BolognaCagliari":"Daniele Orsato","2023-09-02NapoliLazio":"Andrea Colombo","2023-09-02UdineseFrosinone":"Marco Guida","2023-10-02FiorentinaCagliari":"Marco Di Bello","2023-10-02SassuoloMonza":"Luca Zufferli","2023-10-02TorinoVerona":"Ermanno Feliciani","2024-11-02BolognaLecce":"Giuseppe Collu","2024-11-02MonzaMilan":"Ermanno Feliciani","2024-11-02UdineseJuventus":"Rosario Abisso","2025-11-02FiorentinaLecce":"Antonio Rapuano","2025-11-02MilanRoma":"Marco Guida","2025-11-02ParmaBologna":"Kevin Bonacina","2025-11-02TorinoPisa":"Alberto Arena","2025-11-02VeronaInter":"Daniele Doveri","2023-12-02GenoaEmpoli":"Gianluca Aureliano","2023-12-02LazioCagliari":"Federico Dionisi","2023-12-02MilanFrosinone":"Matteo Marchetti","2024-12-02RomaAtalanta":"Marco Guida","2026-01-03AtalantaRoma":"Michael Fabbri","2026-01-03ComoUdinese":"Alberto Arena","2026-01-03GenoaPisa":"Daniele Chiffi","2026-01-03JuventusLecce":"Giuseppe Collu","2026-01-03SassuoloParma":"Ermanno Feliciani","2024-02-03BolognaSassuolo":"Juan Luca Sacchi","2024-02-03EmpoliGenoa":"Ermanno Feliciani","2024-02-03FrosinoneMilan":"Luca Pairetto","2024-02-03UdineseMonza":"Alessandro Prontera","2025-02-03CagliariLazio":"Gianluca Manganiello","2026-02-03BolognaMilan":"Gianluca Manganiello","2024-03-03AtalantaBologna":"Federico La Penna","2024-03-03EmpoliCagliari":"Antonio Rapuano","2024-03-03FrosinoneLecce":"Marco Guida","2024-03-03NapoliJuventus":"Maurizio Mariani","2024-03-03VeronaSassuolo":"Fabio Maresca","2025-03-03JuventusVerona":"Matteo Marchetti","2024-05-03TorinoBologna":"Simone Sozza","2025-05-03CagliariUdinese":"Ermanno Feliciani","2025-05-03InterVerona":"Gianluca Manganiello","2025-05-03LecceNapoli":"Davide Massa","2025-05-03ParmaComo":"Marco Di Bello","2023-09-03EmpoliJuventus":"Giovanni Ayroldi","2023-09-03InterFiorentina":"Matteo Marchetti","2023-09-03LecceSalernitana":"Luca Massimi","2023-09-03TorinoGenoa":"Daniele Chiffi","2025-10-03VeronaSassuolo":"Francesco Fourneau","2023-11-03BolognaLazio":"Federico La Penna","2024-11-03InterVenezia":"Maria Sole Ferrieri Caputi","2024-11-03NapoliAtalanta":"Daniele Doveri","2024-11-03TorinoFiorentina":"Federico La Penna","2024-11-03VeronaRoma":"Matteo Marcenaro","2025-11-03LazioCagliari":"Juan Luca Sacchi","2025-11-03SassuoloGenoa":"Ermanno Feliciani","2023-12-03FiorentinaSalernitana":"Paride Tremolada","2023-12-03LecceBologna":"Daniele Doveri","2023-12-03NapoliInter":"Davide Massa","2023-12-03SassuoloRoma":"Matteo Marcenaro","2023-12-03UdineseVerona":"Fabio Maresca","2025-01-04FiorentinaNapoli":"Gianluca Manganiello","2025-01-04VeneziaEmpoli":"Juan Luca Sacchi","2025-01-04VeronaUdinese":"Federico Dionisi","2026-01-04FiorentinaCremonese":"Federico La Penna","2026-01-04InterBologna":"Marco Guida","2026-01-04LazioNapoli":"Davide Massa","2026-01-04VeronaTorino":"Antonio Rapuano","2024-02-04AtalantaLazio":"Marco Guida","2024-02-04InterJuventus":"Fabio Maresca","2024-02-04NapoliVerona":"Marco Piccinini","2024-02-04TorinoSalernitana":"Daniele Chiffi","2024-03-04InterGenoa":"Giovanni Ayroldi","2025-04-04GenoaUdinese":"Daniele Perenzoni","2026-04-04LazioParma":"Matteo Marcenaro","2026-04-04SassuoloCagliari":"Daniele Chiffi","2026-04-04VeronaFiorentina":"Marco Guida","2024-05-04MonzaLazio":"Luca Pairetto","2024-05-04SassuoloInter":"Matteo Marchetti","2025-05-04BolognaJuventus":"Daniele Doveri","2025-05-04EmpoliLazio":"Andrea Colombo","2025-05-04MonzaAtalanta":"Luca Pairetto","2025-05-04RomaFiorentina":"Daniele Chiffi","2024-10-04NapoliComo":"Ermanno Feliciani","2024-10-04VeronaVenezia":"Marco Guida","2025-10-04AtalantaComo":"Luca Zufferli","2025-10-04InterCremonese":"Ermanno Feliciani","2025-10-04LazioTorino":"Marco Piccinini","2025-10-04ParmaLecce":"Daniele Doveri","2023-11-04AtalantaInter":"Simone Sozza","2023-11-04MilanUdinese":"Juan Luca Sacchi","2023-11-04SalernitanaNapoli":"Antonio Rapuano","2024-11-04EmpoliComo":"Marco Di Bello","2024-11-04LazioCagliari":"Giovanni Ayroldi","2024-11-04ParmaGenoa":"Marco Guida","2023-12-04TorinoAtalanta":"Marco Piccinini","2024-01-05BolognaGenoa":"Andrea Colombo","2025-01-05LecceGenoa":"Livio Marinelli","2025-01-05MonzaCagliari":"Marco Di Bello","2025-01-05RomaLazio":"Luca Pairetto","2025-01-05TorinoParma":"Ermanno Feliciani","2024-02-05RomaCagliari":"Matteo Marcenaro","2024-04-05SalernitanaSassuolo":"Simone Sozza","2025-04-05MilanFiorentina":"Giovanni Ayroldi","2025-04-05MonzaComo":"Giuseppe Collu","2025-04-05ParmaInter":"Daniele Doveri","2026-04-05CremoneseBologna":"Rosario Abisso","2026-04-05InterRoma":"Simone Sozza","2026-04-05PisaTorino":"Luca Zufferli","2024-05-05CagliariLecce":"Matteo Marcenaro","2024-05-05EmpoliFrosinone":"Daniele Doveri","2024-05-05MilanGenoa":"Alessandro Prontera","2024-05-05RomaJuventus":"Andrea Colombo","2024-05-05VeronaFiorentina":"Antonio Rapuano","2025-05-05GenoaMilan":"Giuseppe Collu","2024-10-05AtalantaGenoa":"Daniele Chiffi","2024-10-05InterTorino":"Matteo Marcenaro","2024-10-05UdineseLecce":"Maurizio Mariani","2025-10-05BolognaPisa":"Rosario Abisso","2025-10-05FiorentinaRoma":"Andrea Colombo","2025-10-05JuventusMilan":"Marco Guida","2025-10-05NapoliGenoa":"Federico La Penna","2025-10-05UdineseCagliari":"Alberto Arena","2023-11-05CagliariGenoa":"Marco Guida","2023-11-05FiorentinaJuventus":"Daniele Chiffi","2023-11-05RomaLecce":"Andrea Colombo","2023-11-05VeronaMonza":"Giuseppe Collu","2024-01-06FrosinoneMonza":"Maria Sole Ferrieri Caputi","2024-01-06InterVerona":"Michael Fabbri","2024-01-06LecceCagliari":"Davide Massa","2024-01-06SassuoloFiorentina":"Rosario Abisso","2026-01-06LecceRoma":"Juan Luca Sacchi","2026-01-06PisaComo":"Luca Pairetto","2026-01-06SassuoloJuventus":"Luca Zufferli","2025-02-06FiorentinaInter":"Daniele Doveri","2026-02-06VeronaPisa":"Daniele Doveri","2026-03-06NapoliTorino":"Michael Fabbri","2024-04-06EmpoliTorino":"Davide Massa","2024-04-06MilanLecce":"Luca Massimi","2024-04-06RomaLazio":"Marco Guida","2025-04-06AtalantaLazio":"Daniele Chiffi","2025-04-06EmpoliCagliari":"Federico La Penna","2025-04-06LecceVenezia":"Marco Piccinini","2025-04-06RomaJuventus":"Andrea Colombo","2025-04-06TorinoVerona":"Kevin Bonacina","2026-04-06JuventusGenoa":"Davide Massa","2026-04-06LecceAtalanta":"Federico La Penna","2026-04-06NapoliMilan":"Daniele Doveri","2026-04-06UdineseComo":"Fabio Maresca","2024-05-06SalernitanaAtalanta":"Ermanno Feliciani","2024-05-06UdineseNapoli":"Gianluca Aureliano","2023-10-06EmpoliUdinese":"Michael Fabbri","2023-10-06LecceSassuolo":"Juan Luca Sacchi","2024-10-06BolognaParma":"Marco Di Bello","2024-10-06FiorentinaMilan":"Luca Pairetto","2024-10-06JuventusCagliari":"Livio Marinelli","2024-10-06LazioEmpoli":"Giovanni Ayroldi","2024-10-06MonzaRoma":"Federico La Penna","2023-11-06FrosinoneEmpoli":"Gianluca Manganiello","2023-11-06TorinoSassuolo":"Maria Sole Ferrieri Caputi","2024-12-06AtalantaMilan":"Federico La Penna","2024-12-06InterParma":"Rosario Abisso","2025-12-06InterComo":"Marco Di Bello","2025-12-06SassuoloFiorentina":"Luca Pairetto","2025-12-06VeronaAtalanta":"Maurizio Mariani","2024-01-07EmpoliMilan":"Federico La Penna","2024-01-07RomaAtalanta":"Gianluca Aureliano","2024-01-07SalernitanaJuventus":"Marco Guida","2024-01-07TorinoNapoli":"Maurizio Mariani","2024-01-07UdineseLazio":"Juan Luca Sacchi","2026-01-07BolognaAtalanta":"Marco Di Bello","2026-01-07LazioFiorentina":"Simone Sozza","2026-01-07NapoliVerona":"Matteo Marchetti","2026-01-07ParmaInter":"Andrea Colombo","2026-01-07TorinoUdinese":"Fabio Maresca","2025-02-07ComoJuventus":"Rosario Abisso","2026-02-07FiorentinaTorino":"Andrea Colombo","2026-02-07GenoaNapoli":"Davide Massa","2025-03-07CagliariGenoa":"Michael Fabbri","2026-03-07AtalantaUdinese":"Antonio Rapuano","2026-03-07CagliariComo":"Livio Marinelli","2026-03-07JuventusPisa":"Juan Luca Sacchi","2024-04-07CagliariAtalanta":"Antonio Rapuano","2024-04-07FrosinoneBologna":"Daniele Orsato","2024-04-07JuventusFiorentina":"Federico La Penna","2024-04-07MonzaNapoli":"Daniele Doveri","2024-04-07VeronaGenoa":"Gianluca Manganiello","2025-04-07BolognaNapoli":"Davide Massa","2023-10-07GenoaMilan":"Marco Piccinini","2023-10-07InterBologna":"Marco Guida","2023-10-07JuventusTorino":"Davide Massa","2024-11-07GenoaComo":"Antonio Rapuano","2025-11-07PisaCremonese":"Matteo Marcenaro","2024-12-07GenoaTorino":"Livio Marinelli","2024-12-07JuventusBologna":"Matteo Marchetti","2024-12-07RomaLecce":"Daniele Chiffi","2025-12-07CagliariRoma":"Luca Zufferli","2025-12-07CremoneseLecce":"Giuseppe Mucera","2025-12-07LazioBologna":"Michael Fabbri","2025-12-07NapoliJuventus":"Federico La Penna","2026-01-08CremoneseCagliari":"Kevin Bonacina","2026-01-08MilanGenoa":"Maurizio Mariani","2025-02-08EmpoliMilan":"Luca Pairetto","2025-02-08TorinoGenoa":"Ermanno Feliciani","2025-02-08VeronaAtalanta":"Simone Sozza","2026-02-08BolognaParma":"Giuseppe Collu","2026-02-08JuventusLazio":"Marco Guida","2026-02-08LecceUdinese":"Antonio Rapuano","2026-02-08SassuoloInter":"Daniele Chiffi","2024-03-08NapoliTorino":"Daniele Orsato","2025-03-08ComoVenezia":"Giovanni Ayroldi","2025-03-08InterMonza":"Luca Zufferli","2025-03-08LecceMilan":"Daniele Doveri","2025-03-08ParmaTorino":"Francesco Fourneau","2026-03-08BolognaVerona":"Giuseppe Mucera","2026-03-08FiorentinaParma":"Luca Zufferli","2026-03-08GenoaRoma":"Andrea Colombo","2026-03-08LecceCremonese":"Simone Sozza","2026-03-08MilanInter":"Daniele Doveri","2024-04-08UdineseInter":"Marco Piccinini","2023-10-08CagliariRoma":"Simone Sozza","2023-10-08FrosinoneVerona":"Maria Sole Ferrieri Caputi","2023-10-08LazioAtalanta":"Daniele Orsato","2023-10-08MonzaSalernitana":"Luca Massimi","2023-10-08NapoliFiorentina":"Federico La Penna","2024-11-08LecceEmpoli":"Juan Luca Sacchi","2025-11-08ComoCagliari":"Ivano Pezzuto","2025-11-08JuventusTorino":"Luca Zufferli","2025-11-08LecceVerona":"Rosario Abisso","2025-11-08ParmaMilan":"Marco Di Bello","2023-12-08JuventusNapoli":"Daniele Orsato","2024-12-08FiorentinaCagliari":"Marco Piccinini","2024-12-08NapoliLazio":"Andrea Colombo","2024-12-08VeneziaComo":"Daniele Doveri","2024-12-08VeronaEmpoli":"Marco Di Bello","2025-12-08PisaParma":"Daniele Doveri","2025-12-08TorinoMilan":"Daniele Chiffi","2025-12-08UdineseGenoa":"Fabio Maresca","2024-02-09SalernitanaEmpoli":"Maurizio Mariani","2025-02-09CagliariParma":"Marco Di Bello","2025-02-09LazioMonza":"Gianluca Aureliano","2025-02-09LecceBologna":"Francesco Fourneau","2025-02-09NapoliUdinese":"Livio Marinelli","2025-02-09VeneziaRoma":"Luca Zufferli","2026-02-09AtalantaCremonese":"Marco Piccinini","2026-02-09RomaCagliari":"Matteo Marcenaro","2024-03-09BolognaInter":"Luca Pairetto","2024-03-09CagliariSalernitana":"Francesco Fourneau","2024-03-09GenoaMonza":"Ermanno Feliciani","2024-03-09SassuoloFrosinone":"Federico La Penna","2025-03-09EmpoliRoma":"Marco Di Bello","2025-03-09JuventusAtalanta":"Simone Sozza","2025-03-09NapoliFiorentina":"Andrea Colombo","2025-03-09VeronaBologna":"Antonio Rapuano","2026-03-09LazioSassuolo":"Alberto Arena","2025-05-09MilanBologna":"Livio Marinelli","2024-11-09CagliariMilan":"Michael Fabbri","2024-11-09JuventusTorino":"Simone Sozza","2024-11-09VeneziaParma":"Daniele Chiffi","2025-11-09AtalantaSassuolo":"Valerio Crezzini","2025-11-09BolognaNapoli":"Daniele Chiffi","2025-11-09GenoaFiorentina":"Marco Guida","2025-11-09InterLazio":"Gianluca Manganiello","2025-11-09RomaUdinese":"Giuseppe Collu","2023-12-09AtalantaMilan":"Federico La Penna","2023-12-09InterUdinese":"Marco Di Bello","2023-12-09VeronaLazio":"Giovanni Ayroldi","2024-12-09MonzaUdinese":"Gianluca Manganiello","2025-01-10LazioComo":"Paride Tremolada","2026-01-10AtalantaTorino":"Francesco Fourneau","2026-01-10ComoBologna":"Rosario Abisso","2026-01-10RomaSassuolo":"Matteo Marcenaro","2026-01-10UdinesePisa":"Giovanni Ayroldi","2024-02-10CagliariLazio":"Marco Di Bello","2024-02-10RomaInter":"Marco Guida","2024-02-10SassuoloTorino":"Daniele Orsato","2025-02-10InterFiorentina":"Federico La Penna","2024-03-10FiorentinaRoma":"Davide Massa","2024-03-10JuventusAtalanta":"Marco Guida","2024-03-10LecceVerona":"Daniele Chiffi","2024-03-10MilanEmpoli":"Juan Luca Sacchi","2025-03-10LazioUdinese":"Marco Piccinini","2026-04-10RomaPisa":"Ermanno Feliciani","2024-05-10FrosinoneInter":"Antonio Giua","2025-05-10ComoCagliari":"Francesco Fourneau","2025-05-10EmpoliParma":"Michael Fabbri","2025-05-10LazioJuventus":"Davide Massa","2023-11-10GenoaVerona":"Daniele Orsato","2023-11-10SassuoloSalernitana":"Davide Ghersini","2024-11-10AtalantaUdinese":"Marco Di Bello","2024-11-10FiorentinaVerona":"Luca Zufferli","2024-11-10InterNapoli":"Maurizio Mariani","2024-11-10MonzaLazio":"Andrea Colombo","2024-11-10RomaBologna":"Gianluca Manganiello","2023-12-10FrosinoneTorino":"Luca Massimi","2023-12-10MonzaGenoa":"Giuseppe Collu","2023-12-10RomaFiorentina":"Antonio Rapuano","2023-12-10SalernitanaBologna":"Simone Sozza","2025-01-11EmpoliLecce":"Daniele Chiffi","2025-01-11MilanCagliari":"Francesco Fourneau","2025-01-11TorinoJuventus":"Michael Fabbri","2025-01-11UdineseAtalanta":"Maurizio Mariani","2026-01-11FiorentinaMilan":"Davide Massa","2026-01-11InterNapoli":"Daniele Doveri","2026-01-11LecceParma":"Livio Marinelli","2026-01-11VeronaLazio":"Marco Guida","2024-02-11BolognaLecce":"Gianluca Manganiello","2024-02-11FiorentinaFrosinone":"Ermanno Feliciani","2024-02-11GenoaAtalanta":"Andrea Colombo","2024-02-11MilanNapoli":"Daniele Doveri","2024-02-11MonzaVerona":"Davide Massa","2024-03-11LazioUdinese":"Gianluca Aureliano","2025-04-11UdineseMilan":"Juan Luca Sacchi","2026-04-11AtalantaJuventus":"Fabio Maresca","2026-04-11CagliariCremonese":"Daniele Doveri","2026-04-11MilanUdinese":"Matteo Marchetti","2026-04-11TorinoVerona":"Kevin Bonacina","2024-05-11MilanCagliari":"Simone Sozza","2024-05-11NapoliBologna":"Luca Pairetto","2025-05-11NapoliGenoa":"Marco Piccinini","2025-05-11TorinoInter":"Federico La Penna","2025-05-11UdineseMonza":"Valerio Crezzini","2025-05-11VeronaLecce":"Fabio Maresca","2023-11-11JuventusCagliari":"Marco Piccinini","2023-11-11LecceMilan":"Rosario Abisso","2023-11-11MonzaTorino":"Daniele Doveri","2023-12-11CagliariSassuolo":"Maurizio Mariani","2023-12-11EmpoliLecce":"Andrea Colombo","2025-01-12BolognaRoma":"Rosario Abisso","2025-01-12GenoaParma":"Andrea Colombo","2025-01-12NapoliVerona":"Luca Zufferli","2025-01-12VeneziaInter":"Marco Piccinini","2026-01-12GenoaCagliari":"Federico La Penna","2026-01-12JuventusCremonese":"Ermanno Feliciani","2024-02-12JuventusUdinese":"Rosario Abisso","2024-04-12LazioSalernitana":"Luca Zufferli","2025-04-12InterCagliari":"Marco Di Bello","2025-04-12JuventusLecce":"Luca Zufferli","2025-04-12VeneziaMonza":"Fabio Maresca","2026-04-12BolognaLecce":"Andrea Colombo","2026-04-12ComoInter":"Davide Massa","2026-04-12GenoaSassuolo":"Antonio Rapuano","2026-04-12ParmaNapoli":"Marco Di Bello","2024-05-12AtalantaRoma":"Marco Guida","2024-05-12GenoaSassuolo":"Maurizio Mariani","2024-05-12JuventusSalernitana":"Alberto Santoro","2024-05-12LazioEmpoli":"Gianluca Aureliano","2024-05-12VeronaTorino":"Livio Marinelli","2025-05-12AtalantaRoma":"Simone Sozza","2025-05-12VeneziaFiorentina":"Matteo Marchetti","2023-11-12FiorentinaBologna":"Fabio Maresca","2023-11-12InterFrosinone":"Federico Dionisi","2023-11-12LazioRoma":"Davide Massa","2023-11-12NapoliEmpoli":"Alessandro Prontera","2023-11-12UdineseAtalanta":"Gianluca Aureliano","2025-12-12LeccePisa":"Juan Luca Sacchi","2024-01-13GenoaTorino":"Antonio Giua","2024-01-13MonzaInter":"Antonio Rapuano","2024-01-13NapoliSalernitana":"Livio Marinelli","2024-01-13VeronaEmpoli":"Daniele Doveri","2025-01-13MonzaFiorentina":"Federico Dionisi","2026-02-13PisaMilan":"Michael Fabbri","2026-03-13TorinoParma":"Fabio Maresca","2024-04-13BolognaMonza":"Federico La Penna","2024-04-13LecceEmpoli":"Maurizio Mariani","2024-04-13TorinoJuventus":"Fabio Maresca","2025-04-13AtalantaBologna":"Maurizio Mariani","2025-04-13ComoTorino":"Matteo Marcenaro","2025-04-13FiorentinaParma":"Gianluca Manganiello","2025-04-13LazioRoma":"Simone Sozza","2025-04-13VeronaGenoa":"Matteo Marchetti","2026-04-13FiorentinaLazio":"Michael Fabbri","2024-05-13FiorentinaMonza":"Luca Zufferli","2024-05-13LecceUdinese":"Davide Massa","2025-09-13CagliariParma":"Francesco Fourneau","2025-09-13FiorentinaNapoli":"Luca Zufferli","2025-09-13JuventusInter":"Andrea Colombo","2024-12-13EmpoliTorino":"Kevin Bonacina","2025-12-13AtalantaCagliari":"Davide Di Marco","2025-12-13ParmaLazio":"Matteo Marchetti","2025-12-13TorinoCremonese":"Livio Marinelli","2024-01-14CagliariBologna":"Gianluca Manganiello","2024-01-14FiorentinaUdinese":"Luca Pairetto","2024-01-14LazioLecce":"Maria Sole Ferrieri Caputi","2024-01-14MilanRoma":"Marco Guida","2025-01-14AtalantaJuventus":"Daniele Doveri","2025-01-14ComoMilan":"Gianluca Manganiello","2026-01-14InterLecce":"Fabio Maresca","2026-01-14NapoliParma":"Michael Fabbri","2024-02-14BolognaFiorentina":"Daniele Chiffi","2025-02-14BolognaTorino":"Michael Fabbri","2026-02-14ComoFiorentina":"Matteo Marchetti","2026-02-14InterJuventus":"Federico La Penna","2026-02-14LazioAtalanta":"Juan Luca Sacchi","2025-03-14GenoaLecce":"Fabio Maresca","2026-03-14InterAtalanta":"Gianluca Manganiello","2026-03-14NapoliLecce":"Rosario Abisso","2026-03-14UdineseJuventus":"Maurizio Mariani","2024-04-14InterCagliari":"Francesco Fourneau","2024-04-14NapoliFrosinone":"Michael Fabbri","2024-04-14SassuoloMilan":"Davide Massa","2025-04-14NapoliEmpoli":"Michael Fabbri","2024-09-14ComoBologna":"Marco Piccinini","2024-09-14EmpoliJuventus":"Marco Di Bello","2024-09-14MilanVenezia":"Davide Di Marco","2025-09-14AtalantaLecce":"Gianluca Manganiello","2025-09-14MilanBologna":"Matteo Marcenaro","2025-09-14PisaUdinese":"Davide Massa","2025-09-14RomaTorino":"Giovanni Ayroldi","2025-09-14SassuoloLazio":"Paride Tremolada","2024-12-14CagliariAtalanta":"Luca Pairetto","2024-12-14JuventusVenezia":"Antonio Giua","2024-12-14UdineseNapoli":"Daniele Doveri","2025-12-14BolognaJuventus":"Davide Massa","2025-12-14FiorentinaVerona":"Andrea Colombo","2025-12-14GenoaInter":"Daniele Doveri","2025-12-14MilanSassuolo":"Valerio Crezzini","2025-12-14UdineseNapoli":"Simone Sozza","2024-01-15AtalantaFrosinone":"Alessandro Prontera","2025-01-15InterBologna":"Luca Pairetto","2026-01-15ComoMilan":"Marco Guida","2026-01-15VeronaBologna":"Maurizio Mariani","2025-02-15AtalantaCagliari":"Matteo Marchetti","2025-02-15LazioNapoli":"Davide Massa","2025-02-15MilanVerona":"Francesco Fourneau","2026-02-15CremoneseGenoa":"Simone Sozza","2026-02-15NapoliRoma":"Andrea Colombo","2026-02-15ParmaVerona":"Luca Pairetto","2026-02-15TorinoBologna":"Francesco Fourneau","2026-02-15UdineseSassuolo":"Maria Sole Ferrieri Caputi","2024-03-15EmpoliBologna":"Michael Fabbri","2025-03-15MilanComo":"Matteo Marchetti","2025-03-15MonzaParma":"Gianluca Manganiello","2025-03-15TorinoEmpoli":"Daniele Chiffi","2025-03-15UdineseVerona":"Giovanni Ayroldi","2026-03-15ComoRoma":"Davide Massa","2026-03-15LazioMilan":"Marco Guida","2026-03-15PisaCagliari":"Federico La Penna","2026-03-15SassuoloBologna":"Kevin Bonacina","2026-03-15VeronaGenoa":"Matteo Marchetti","2024-04-15AtalantaVerona":"Juan Luca Sacchi","2024-04-15FiorentinaGenoa":"Davide Di Marco","2024-09-15AtalantaFiorentina":"Juan Luca Sacchi","2024-09-15CagliariNapoli":"Federico La Penna","2024-09-15GenoaRoma":"Antonio Giua","2024-09-15MonzaInter":"Luca Pairetto","2024-09-15TorinoLecce":"Andrea Colombo","2025-09-15ComoGenoa":"Marco Piccinini","2025-09-15VeronaCremonese":"Alberto Arena","2023-12-15GenoaJuventus":"Davide Massa","2024-12-15BolognaFiorentina":"Michael Fabbri","2024-12-15ComoRoma":"Antonio Rapuano","2024-12-15LecceMonza":"Maurizio Mariani","2024-12-15MilanGenoa":"Marco Guida","2024-12-15ParmaVerona":"Simone Sozza","2025-12-15RomaComo":"Ermanno Feliciani","2024-01-16JuventusSassuolo":"Marco Piccinini","2026-01-16PisaAtalanta":"Matteo Marchetti","2024-02-16InterSalernitana":"Marco Piccinini","2024-02-16TorinoLecce":"Giovanni Ayroldi","2025-02-16FiorentinaComo":"Marco Piccinini","2025-02-16JuventusInter":"Maurizio Mariani","2025-02-16MonzaLecce":"Giuseppe Collu","2025-02-16ParmaRoma":"Daniele Chiffi","2025-02-16UdineseEmpoli":"Daniele Doveri","2026-02-16CagliariLecce":"Ermanno Feliciani","2024-03-16FrosinoneLazio":"Antonio Rapuano","2024-03-16MonzaCagliari":"Matteo Marcenaro","2024-03-16SalernitanaLecce":"Fabio Maresca","2024-03-16UdineseTorino":"Andrea Colombo","2025-03-16AtalantaInter":"Davide Massa","2025-03-16BolognaLazio":"Andrea Colombo","2025-03-16FiorentinaJuventus":"Michael Fabbri","2025-03-16RomaCagliari":"Marco Piccinini","2025-03-16VeneziaNapoli":"Maurizio Mariani","2026-03-16CremoneseFiorentina":"Marco Di Bello","2023-09-16GenoaNapoli":"Michael Fabbri","2023-09-16InterMilan":"Simone Sozza","2023-09-16JuventusLazio":"Fabio Maresca","2024-09-16LazioVerona":"Luca Zufferli","2024-09-16ParmaUdinese":"Rosario Abisso","2023-12-16LecceFrosinone":"Luca Zufferli","2023-12-16NapoliCagliari":"Matteo Marcenaro","2023-12-16TorinoEmpoli":"Livio Marinelli","2024-12-16LazioInter":"Daniele Chiffi","2025-01-17RomaGenoa":"Luca Zufferli","2026-01-17CagliariJuventus":"Davide Massa","2026-01-17NapoliSassuolo":"Francesco Fourneau","2026-01-17UdineseInter":"Marco Di Bello","2024-02-17AtalantaSassuolo":"Alessandro Prontera","2024-02-17NapoliGenoa":"Juan Luca Sacchi","2024-02-17VeronaJuventus":"Marco Di Bello","2025-02-17GenoaVenezia":"Livio Marinelli","2024-03-17InterNapoli":"Federico La Penna","2024-03-17JuventusGenoa":"Antonio Giua","2024-03-17RomaSassuolo":"Gianluca Manganiello","2024-03-17VeronaMilan":"Maurizio Mariani","2026-04-17InterCagliari":"Matteo Marchetti","2026-04-17SassuoloComo":"Francesco Fourneau","2024-05-17FiorentinaNapoli":"Matteo Marchetti","2025-05-17GenoaAtalanta":"Davide Ghersini","2024-08-17EmpoliMonza":"Michael Fabbri","2024-08-17GenoaInter":"Ermanno Feliciani","2024-08-17MilanTorino":"Fabio Maresca","2024-08-17ParmaFiorentina":"Giovanni Ayroldi","2023-09-17CagliariUdinese":"Daniele Doveri","2023-09-17FiorentinaAtalanta":"Luca Pairetto","2023-09-17FrosinoneSassuolo":"Alessandro Prontera","2023-09-17MonzaLecce":"Livio Marinelli","2023-09-17RomaEmpoli":"Juan Luca Sacchi","2023-12-17BolognaRoma":"Marco Guida","2023-12-17FiorentinaVerona":"Maria Sole Ferrieri Caputi","2023-12-17LazioInter":"Fabio Maresca","2023-12-17MilanMonza":"Gianluca Aureliano","2023-12-17UdineseSassuolo":"Gianluca Manganiello","2025-01-18AtalantaNapoli":"Andrea Colombo","2025-01-18BolognaMonza":"Maurizio Mariani","2025-01-18JuventusMilan":"Davide Massa","2026-01-18BolognaFiorentina":"Daniele Doveri","2026-01-18MilanLecce":"Luca Zufferli","2026-01-18ParmaGenoa":"Luca Pairetto","2026-01-18TorinoRoma":"Daniele Chiffi","2024-02-18EmpoliFiorentina":"Luca Pairetto","2024-02-18FrosinoneRoma":"Antonio Giua","2024-02-18LazioBologna":"Fabio Maresca","2024-02-18MonzaMilan":"Andrea Colombo","2024-02-18UdineseCagliari":"Maurizio Mariani","2026-02-18MilanComo":"Maurizio Mariani","2026-04-18NapoliLazio":"Luca Zufferli","2026-04-18RomaAtalanta":"Matteo Marcenaro","2026-04-18UdineseParma":"Davide Di Marco","2024-05-18LecceAtalanta":"Antonio Rapuano","2024-05-18TorinoMilan":"Ermanno Feliciani","2025-05-18CagliariVenezia":"Luca Pairetto","2025-05-18FiorentinaBologna":"Luca Zufferli","2025-05-18InterLazio":"Daniele Chiffi","2025-05-18JuventusUdinese":"Giovanni Ayroldi","2025-05-18LecceTorino":"Antonio Rapuano","2025-05-18MonzaEmpoli":"Livio Marinelli","2025-05-18ParmaNapoli":"Daniele Doveri","2025-05-18RomaMilan":"Marco Piccinini","2025-05-18VeronaComo":"Rosario Abisso","2024-08-18BolognaUdinese":"Maria Sole Ferrieri Caputi","2024-08-18CagliariRoma":"Federico La Penna","2024-08-18LazioVenezia":"Paride Tremolada","2024-08-18VeronaNapoli":"Matteo Marchetti","2023-09-18SalernitanaTorino":"Antonio Giua","2023-09-18VeronaBologna":"Federico La Penna","2025-10-18LecceSassuolo":"Valerio Crezzini","2025-10-18PisaVerona":"Marco Guida","2025-10-18RomaInter":"Davide Massa","2025-10-18TorinoNapoli":"Matteo Marcenaro","2023-12-18AtalantaSalernitana":"Ermanno Feliciani","2025-01-19CagliariLecce":"Juan Luca Sacchi","2025-01-19FiorentinaTorino":"Livio Marinelli","2025-01-19InterEmpoli":"Ermanno Feliciani","2025-01-19ParmaVenezia":"Francesco Fourneau","2025-01-19VeronaLazio":"Michael Fabbri","2026-01-19CremoneseVerona":"Alberto Arena","2026-01-19LazioComo":"Michael Fabbri","2024-04-19CagliariJuventus":"Marco Piccinini","2024-04-19GenoaLazio":"Ermanno Feliciani","2025-04-19LecceComo":"Simone Sozza","2025-04-19MonzaNapoli":"Federico La Penna","2025-04-19RomaVerona":"Luca Pairetto","2026-04-19CremoneseTorino":"Michael Fabbri","2026-04-19JuventusBologna":"Maurizio Mariani","2026-04-19PisaGenoa":"Valerio Crezzini","2026-04-19VeronaMilan":"Daniele Chiffi","2024-05-19InterLazio":"Juan Luca Sacchi","2024-05-19MonzaFrosinone":"Michael Fabbri","2024-05-19RomaGenoa":"Gianluca Manganiello","2024-05-19SassuoloCagliari":"Daniele Doveri","2024-05-19UdineseEmpoli":"Daniele Orsato","2023-08-19EmpoliVerona":"Luca Massimi","2023-08-19FrosinoneNapoli":"Matteo Marcenaro","2023-08-19GenoaFiorentina":"Giovanni Ayroldi","2023-08-19InterMonza":"Andrea Colombo","2024-08-19JuventusComo":"Matteo Marcenaro","2024-08-19LecceAtalanta":"Davide Massa","2025-09-19LecceCagliari":"Luca Zufferli","2024-10-19ComoParma":"Michael Fabbri","2024-10-19GenoaBologna":"Daniele Doveri","2024-10-19JuventusLazio":"Juan Luca Sacchi","2024-10-19MilanUdinese":"Daniele Chiffi","2025-10-19AtalantaLazio":"Giuseppe Collu","2025-10-19CagliariBologna":"Matteo Marchetti","2025-10-19ComoJuventus":"Giovanni Ayroldi","2025-10-19GenoaParma":"Simone Sozza","2025-10-19MilanFiorentina":"Livio Marinelli","2024-01-20RomaVerona":"Juan Luca Sacchi","2024-01-20UdineseMilan":"Fabio Maresca","2025-01-20ComoUdinese":"Francesco Cosso","2026-02-20SassuoloVerona":"Livio Marinelli","2026-03-20CagliariNapoli":"Maurizio Mariani","2026-03-20GenoaUdinese":"Giuseppe Collu","2024-04-20EmpoliNapoli":"Gianluca Manganiello","2024-04-20VeronaUdinese":"Marco Guida","2025-04-20BolognaInter":"Andrea Colombo","2025-04-20EmpoliVenezia":"Davide Massa","2025-04-20MilanAtalanta":"Marco Piccinini","2026-04-20LecceFiorentina":"Fabio Maresca","2024-05-20BolognaJuventus":"Giovanni Ayroldi","2024-05-20SalernitanaVerona":"Marco Di Bello","2023-08-20LecceLazio":"Federico Dionisi","2023-08-20RomaSalernitana":"Ermanno Feliciani","2023-08-20SassuoloAtalanta":"Matteo Marchetti","2023-08-20UdineseJuventus":"Antonio Rapuano","2024-09-20CagliariEmpoli":"Simone Sozza","2024-09-20VeronaTorino":"Livio Marinelli","2025-09-20BolognaGenoa":"Giuseppe Collu","2025-09-20UdineseMilan":"Daniele Doveri","2025-09-20VeronaJuventus":"Antonio Rapuano","2024-10-20CagliariTorino":"Gianluca Aureliano","2024-10-20EmpoliNapoli":"Rosario Abisso","2024-10-20LecceFiorentina":"Francesco Fourneau","2024-10-20RomaInter":"Davide Massa","2024-10-20VeneziaAtalanta":"Luca Zufferli","2025-10-20CremoneseUdinese":"Michael Fabbri","2024-12-20VeronaMilan":"Livio Marinelli","2025-12-20JuventusRoma":"Simone Sozza","2025-12-20LazioCremonese":"Luca Pairetto","2024-01-21EmpoliMonza":"Antonio Giua","2024-01-21FrosinoneCagliari":"Federico Dionisi","2024-01-21LecceJuventus":"Daniele Doveri","2024-01-21SalernitanaGenoa":"Daniele Orsato","2025-02-21LecceUdinese":"Kevin Bonacina","2026-02-21CagliariLazio":"Antonio Rapuano","2026-02-21JuventusComo":"Daniele Doveri","2026-02-21LecceInter":"Gianluca Manganiello","2026-03-21JuventusSassuolo":"Matteo Marchetti","2026-03-21MilanTorino":"Francesco Fourneau","2026-03-21ParmaCremonese":"Michael Fabbri","2024-04-21MonzaAtalanta":"Antonio Giua","2024-04-21SalernitanaFiorentina":"Matteo Marchetti","2024-04-21SassuoloLecce":"Daniele Doveri","2024-04-21TorinoFrosinone":"Antonio Rapuano","2023-08-21BolognaMilan":"Luca Pairetto","2023-08-21TorinoCagliari":"Francesco Cosso","2024-09-21JuventusNapoli":"Daniele Doveri","2024-09-21LecceParma":"Marco Guida","2024-09-21VeneziaGenoa":"Matteo Marchetti","2025-09-21CremoneseParma":"Federico La Penna","2025-09-21FiorentinaComo":"Kevin Bonacina","2025-09-21InterSassuolo":"Livio Marinelli","2025-09-21LazioRoma":"Simone Sozza","2025-09-21TorinoAtalanta":"Andrea Colombo","2023-10-21SassuoloLazio":"Marco Di Bello","2023-10-21TorinoInter":"Matteo Marchetti","2023-10-21VeronaNapoli":"Rosario Abisso","2024-10-21VeronaMonza":"Federico Dionisi","2024-12-21GenoaNapoli":"Federico La Penna","2024-12-21LecceLazio":"Gianluca Manganiello","2024-12-21TorinoBologna":"Marco Piccinini","2025-12-21CagliariPisa":"Francesco Fourneau","2025-12-21FiorentinaUdinese":"Maurizio Mariani","2025-12-21GenoaAtalanta":"Rosario Abisso","2025-12-21SassuoloTorino":"Andrea Calzavara","2024-02-22TorinoLazio":"Federico La Penna","2025-02-22InterGenoa":"Marco Piccinini","2025-02-22ParmaBologna":"Rosario Abisso","2025-02-22TorinoMilan":"Simone Sozza","2025-02-22VeneziaLazio":"Matteo Marchetti","2026-02-22AtalantaNapoli":"Daniele Chiffi","2026-02-22GenoaTorino":"Marco Guida","2026-02-22MilanParma":"Marco Piccinini","2026-02-22RomaCremonese":"Marco Di Bello","2026-03-22AtalantaVerona":"Giovanni Ayroldi","2026-03-22BolognaLazio":"Ermanno Feliciani","2026-03-22ComoPisa":"Luca Pairetto","2026-03-22FiorentinaInter":"Andrea Colombo","2026-03-22RomaLecce":"Juan Luca Sacchi","2024-04-22MilanInter":"Andrea Colombo","2024-04-22RomaBologna":"Fabio Maresca","2026-05-22FiorentinaAtalanta":"Mario Perri","2023-09-22LecceGenoa":"Antonio Rapuano","2023-09-22SalernitanaFrosinone":"Marco Piccinini","2024-09-22FiorentinaLazio":"Matteo Marcenaro","2024-09-22InterMilan":"Maurizio Mariani","2024-09-22MonzaBologna":"Davide Massa","2024-09-22RomaUdinese":"Ermanno Feliciani","2025-09-22NapoliPisa":"Valerio Crezzini","2023-10-22AtalantaGenoa":"Livio Marinelli","2023-10-22BolognaFrosinone":"Daniele Doveri","2023-10-22MilanJuventus":"Maurizio Mariani","2023-10-22RomaMonza":"Giovanni Ayroldi","2023-10-22SalernitanaCagliari":"Daniele Chiffi","2025-11-22CagliariGenoa":"Federico La Penna","2025-11-22FiorentinaJuventus":"Daniele Doveri","2025-11-22NapoliAtalanta":"Marco Di Bello","2025-11-22UdineseBologna":"Juan Luca Sacchi","2023-12-22EmpoliLazio":"Matteo Marchetti","2023-12-22MonzaFiorentina":"Juan Luca Sacchi","2023-12-22SalernitanaMilan":"Daniele Doveri","2023-12-22SassuoloGenoa":"Marco Guida","2024-12-22AtalantaEmpoli":"Ermanno Feliciani","2024-12-22MonzaJuventus":"Davide Massa","2024-12-22RomaParma":"Marco Di Bello","2024-12-22VeneziaCagliari":"Marco Guida","2026-01-23InterPisa":"Matteo Marcenaro","2024-02-23BolognaVerona":"Rosario Abisso","2025-02-23CagliariJuventus":"Andrea Colombo","2025-02-23ComoNapoli":"Gianluca Manganiello","2025-02-23EmpoliAtalanta":"Maurizio Mariani","2025-02-23VeronaFiorentina":"Marco Di Bello","2026-02-23BolognaUdinese":"Matteo Marcenaro","2026-02-23FiorentinaPisa":"Maurizio Mariani","2025-04-23CagliariFiorentina":"Livio Marinelli","2025-04-23GenoaLazio":"Giovanni Ayroldi","2025-04-23ParmaJuventus":"Daniele Chiffi","2025-04-23TorinoUdinese":"Giuseppe Collu","2024-05-23CagliariFiorentina":"Alessandro Prontera","2025-05-23ComoInter":"Davide Massa","2025-05-23NapoliCagliari":"Federico La Penna","2026-05-23BolognaInter":"Kevin Bonacina","2026-05-23LazioPisa":"Maria Sole Ferrieri Caputi","2025-08-23GenoaLecce":"Davide Massa","2025-08-23MilanCremonese":"Giuseppe Collu","2025-08-23RomaBologna":"Luca Zufferli","2025-08-23SassuoloNapoli":"Giovanni Ayroldi","2023-09-23LazioMonza":"Rosario Abisso","2023-09-23MilanVerona":"Fabio Maresca","2023-09-23SassuoloJuventus":"Andrea Colombo","2023-10-23FiorentinaEmpoli":"Federico Dionisi","2023-10-23UdineseLecce":"Paride Tremolada","2024-11-23MilanJuventus":"Daniele Chiffi","2024-11-23ParmaAtalanta":"Gianluca Manganiello","2024-11-23VeronaInter":"Andrea Colombo","2025-11-23CremoneseRoma":"Giovanni Ayroldi","2025-11-23InterMilan":"Simone Sozza","2025-11-23LazioLecce":"Alberto Arena","2025-11-23VeronaParma":"Luca Pairetto","2023-12-23BolognaAtalanta":"Antonio Rapuano","2023-12-23FrosinoneJuventus":"Maurizio Mariani","2023-12-23InterLecce":"Matteo Marcenaro","2023-12-23RomaNapoli":"Andrea Colombo","2023-12-23TorinoUdinese":"Michael Fabbri","2023-12-23VeronaCagliari":"Daniele Orsato","2024-12-23FiorentinaUdinese":"Matteo Marcenaro","2024-12-23InterComo":"Antonio Giua","2025-01-24TorinoCagliari":"Kevin Bonacina","2026-01-24ComoTorino":"Ermanno Feliciani","2026-01-24FiorentinaCagliari":"Marco Guida","2026-01-24LecceLazio":"Daniele Chiffi","2024-02-24GenoaUdinese":"Francesco Fourneau","2024-02-24SalernitanaMonza":"Michael Fabbri","2024-02-24SassuoloEmpoli":"Gianluca Aureliano","2025-02-24RomaMonza":"Fabio Maresca","2024-05-24GenoaBologna":"Alberto Santoro","2025-05-24BolognaGenoa":"Marco Monaldi","2025-05-24MilanMonza":"Daniele Rutella","2026-05-24CremoneseComo":"Fabio Maresca","2026-05-24LecceGenoa":"Daniele Doveri","2026-05-24MilanCagliari":"Marco Guida","2026-05-24NapoliUdinese":"Andrea Zanotti","2026-05-24ParmaSassuolo":"Niccolò Turrini","2026-05-24TorinoJuventus":"Luca Zufferli","2026-05-24VeronaRoma":"Simone Sozza","2024-08-24InterLecce":"Davide Di Marco","2024-08-24MonzaGenoa":"Maurizio Mariani","2024-08-24ParmaMilan":"Juan Luca Sacchi","2024-08-24UdineseLazio":"Daniele Doveri","2025-08-24AtalantaPisa":"Alberto Arena","2025-08-24CagliariFiorentina":"Simone Sozza","2025-08-24ComoLazio":"Gianluca Manganiello","2025-08-24JuventusParma":"Matteo Marcenaro","2023-09-24AtalantaCagliari":"Ermanno Feliciani","2023-09-24BolognaNapoli":"Giovanni Ayroldi","2023-09-24EmpoliInter":"Matteo Marcenaro","2023-09-24TorinoRoma":"Marco Guida","2023-09-24UdineseFiorentina":"Daniele Chiffi","2024-09-24AtalantaComo":"Paride Tremolada","2025-10-24MilanPisa":"Luca Zufferli","2024-11-24ComoFiorentina":"Matteo Marchetti","2024-11-24GenoaCagliari":"Simone Sozza","2024-11-24LazioBologna":"Antonio Rapuano","2024-11-24NapoliRoma":"Davide Massa","2024-11-24TorinoMonza":"Rosario Abisso","2025-11-24SassuoloPisa":"Davide Di Marco","2025-11-24TorinoComo":"Kevin Bonacina","2025-01-25ComoAtalanta":"Luca Pairetto","2025-01-25EmpoliBologna":"Federico La Penna","2025-01-25NapoliJuventus":"Daniele Chiffi","2026-01-25AtalantaParma":"Juan Luca Sacchi","2026-01-25GenoaBologna":"Fabio Maresca","2026-01-25JuventusNapoli":"Maurizio Mariani","2026-01-25RomaMilan":"Andrea Colombo","2026-01-25SassuoloCremonese":"Giuseppe Collu","2024-02-25CagliariNapoli":"Luca Pairetto","2024-02-25JuventusFrosinone":"Antonio Rapuano","2024-02-25LecceInter":"Daniele Doveri","2024-02-25MilanAtalanta":"Daniele Orsato","2024-04-25UdineseRoma":"Luca Pairetto","2024-05-25JuventusMonza":"Maria Sole Ferrieri Caputi","2024-05-25MilanSalernitana":"Davide Di Marco","2025-05-25AtalantaParma":"Livio Marinelli","2025-05-25EmpoliVerona":"Daniele Doveri","2025-05-25LazioLecce":"Michael Fabbri","2025-05-25TorinoRoma":"Marco Di Bello","2025-05-25UdineseFiorentina":"Matteo Marcenaro","2025-05-25VeneziaJuventus":"Andrea Colombo","2024-08-25FiorentinaVenezia":"Simone Sozza","2024-08-25NapoliBologna":"Luca Pairetto","2024-08-25RomaEmpoli":"Luca Zufferli","2024-08-25TorinoAtalanta":"Antonio Rapuano","2025-08-25InterTorino":"Federico La Penna","2025-08-25UdineseVerona":"Paride Tremolada","2024-10-25TorinoComo":"Giovanni Ayroldi","2024-10-25UdineseCagliari":"Gianluca Manganiello","2025-10-25CremoneseAtalanta":"Alberto Arena","2025-10-25NapoliInter":"Maurizio Mariani","2025-10-25ParmaComo":"Daniele Chiffi","2025-10-25UdineseLecce":"Ermanno Feliciani","2023-11-25AtalantaNapoli":"Maurizio Mariani","2023-11-25MilanFiorentina":"Marco Di Bello","2023-11-25SalernitanaLazio":"Alessandro Prontera","2024-11-25EmpoliUdinese":"Livio Marinelli","2024-11-25VeneziaLecce":"Luca Pairetto","2024-01-26CagliariTorino":"Andrea Colombo","2025-01-26LazioFiorentina":"Antonio Rapuano","2025-01-26LecceInter":"Livio Marinelli","2025-01-26MilanParma":"Rosario Abisso","2025-01-26UdineseRoma":"Simone Sozza","2026-01-26VeronaUdinese":"Gianluca Manganiello","2024-02-26FiorentinaLazio":"Marco Guida","2024-02-26RomaTorino":"Juan Luca Sacchi","2024-04-26FrosinoneSalernitana":"Francesco Fourneau","2024-05-26AtalantaTorino":"Simone Sozza","2024-05-26EmpoliRoma":"Davide Massa","2024-05-26FrosinoneUdinese":"Daniele Doveri","2024-05-26LazioSassuolo":"Paride Tremolada","2024-05-26NapoliLecce":"Federico Dionisi","2024-05-26VeronaInter":"Luca Zufferli","2023-08-26FrosinoneAtalanta":"Juan Luca Sacchi","2023-08-26MilanTorino":"Maurizio Mariani","2023-08-26MonzaEmpoli":"Gianluca Aureliano","2023-08-26VeronaRoma":"Daniele Doveri","2024-08-26CagliariComo":"Marco Di Bello","2024-08-26VeronaJuventus":"Antonio Giua","2023-09-26JuventusLecce":"Antonio Giua","2024-10-26AtalantaVerona":"Ermanno Feliciani","2024-10-26NapoliLecce":"Paride Tremolada","2025-10-26FiorentinaBologna":"Federico La Penna","2025-10-26LazioJuventus":"Andrea Colombo","2025-10-26SassuoloRoma":"Gianluca Manganiello","2025-10-26TorinoGenoa":"Kevin Bonacina","2025-10-26VeronaCagliari":"Federico Dionisi","2023-11-26CagliariMonza":"Matteo Marchetti","2023-11-26EmpoliSassuolo":"Simone Sozza","2023-11-26FrosinoneGenoa":"Luca Zufferli","2023-11-26JuventusInter":"Marco Guida","2023-11-26RomaUdinese":"Luca Massimi","2024-01-27AtalantaUdinese":"Marco Piccinini","2024-01-27JuventusEmpoli":"Livio Marinelli","2024-01-27MilanBologna":"Davide Massa","2025-01-27GenoaMonza":"Daniele Doveri","2025-01-27VeneziaVerona":"Gianluca Manganiello","2025-02-27BolognaMilan":"Maurizio Mariani","2026-02-27ParmaCagliari":"Luca Massimi","2024-04-27JuventusMilan":"Maurizio Mariani","2024-04-27LazioVerona":"Davide Massa","2024-04-27LecceMonza":"Alberto Santoro","2025-04-27AtalantaLecce":"Federico La Penna","2025-04-27ComoGenoa":"Alberto Arena","2025-04-27FiorentinaEmpoli":"Antonio Rapuano","2025-04-27InterRoma":"Michael Fabbri","2025-04-27JuventusMonza":"Daniele Perenzoni","2025-04-27NapoliTorino":"Maurizio Mariani","2025-04-27VeneziaMilan":"Gianluca Manganiello","2023-08-27FiorentinaLecce":"Maria Sole Ferrieri Caputi","2023-08-27JuventusBologna":"Marco Di Bello","2023-08-27LazioGenoa":"Livio Marinelli","2023-08-27NapoliSassuolo":"Antonio Giua","2023-09-27CagliariMilan":"Federico La Penna","2023-09-27EmpoliSalernitana":"Antonio Rapuano","2023-09-27InterSassuolo":"Luca Massimi","2023-09-27LazioTorino":"Michael Fabbri","2023-09-27NapoliUdinese":"Gianluca Manganiello","2023-09-27VeronaAtalanta":"Federico Dionisi","2024-09-27MilanLecce":"Luca Zufferli","2025-09-27CagliariInter":"Marco Piccinini","2025-09-27ComoCremonese":"Marco Di Bello","2025-09-27JuventusAtalanta":"Simone Sozza","2023-10-27GenoaSalernitana":"Davide Massa","2024-10-27FiorentinaRoma":"Simone Sozza","2024-10-27InterJuventus":"Marco Guida","2024-10-27LazioGenoa":"Marco Piccinini","2024-10-27MonzaVenezia":"Antonio Rapuano","2024-10-27ParmaEmpoli":"Federico La Penna","2023-11-27BolognaTorino":"Andrea Colombo","2023-11-27VeronaLecce":"Federico La Penna","2025-12-27LecceComo":"Matteo Marchetti","2025-12-27ParmaFiorentina":"Marco Guida","2025-12-27PisaJuventus":"Fabio Maresca","2025-12-27TorinoCagliari":"Daniele Doveri","2025-12-27UdineseLazio":"Andrea Colombo","2024-01-28FiorentinaInter":"Gianluca Aureliano","2024-01-28GenoaLecce":"Luca Pairetto","2024-01-28LazioNapoli":"Daniele Orsato","2024-01-28MonzaSassuolo":"Gianluca Manganiello","2024-01-28VeronaFrosinone":"Federico La Penna","2024-02-28InterAtalanta":"Andrea Colombo","2024-02-28SassuoloNapoli":"Daniele Chiffi","2025-02-28FiorentinaLecce":"Livio Marinelli","2026-02-28ComoLecce":"Francesco Fourneau","2026-02-28InterGenoa":"Michael Fabbri","2026-02-28VeronaNapoli":"Andrea Colombo","2024-04-28AtalantaEmpoli":"Michael Fabbri","2024-04-28BolognaUdinese":"Juan Luca Sacchi","2024-04-28FiorentinaSassuolo":"Matteo Marcenaro","2024-04-28InterTorino":"Maria Sole Ferrieri Caputi","2024-04-28NapoliRoma":"Simone Sozza","2025-04-28LazioParma":"Juan Luca Sacchi","2025-04-28UdineseBologna":"Fabio Maresca","2025-04-28VeronaCagliari":"Rosario Abisso","2023-08-28CagliariInter":"Michael Fabbri","2023-08-28SalernitanaUdinese":"Davide Massa","2023-09-28FrosinoneFiorentina":"Francesco Fourneau","2023-09-28GenoaRoma":"Daniele Orsato","2023-09-28MonzaBologna":"Ivano Pezzuto","2024-09-28BolognaAtalanta":"Antonio Rapuano","2024-09-28GenoaJuventus":"Andrea Colombo","2024-09-28UdineseInter":"Juan Luca Sacchi","2025-09-28LecceBologna":"Francesco Fourneau","2025-09-28MilanNapoli":"Daniele Chiffi","2025-09-28PisaFiorentina":"Gianluca Manganiello","2025-09-28RomaVerona":"Ermanno Feliciani","2025-09-28SassuoloUdinese":"Daniele Perenzoni","2023-10-28JuventusVerona":"Ermanno Feliciani","2023-10-28LecceTorino":"Gianluca Aureliano","2023-10-28SassuoloBologna":"Antonio Giua","2025-10-28AtalantaMilan":"Daniele Doveri","2025-10-28LecceNapoli":"Giuseppe Collu","2025-11-28ComoSassuolo":"Matteo Marchetti","2024-12-28CagliariInter":"Daniele Doveri","2024-12-28EmpoliGenoa":"Antonio Rapuano","2024-12-28LazioAtalanta":"Davide Massa","2024-12-28ParmaMonza":"Federico La Penna","2025-12-28AtalantaInter":"Federico La Penna","2025-12-28BolognaSassuolo":"Juan Luca Sacchi","2025-12-28CremoneseNapoli":"Maurizio Mariani","2025-12-28MilanVerona":"Michael Fabbri","2024-01-29SalernitanaRoma":"Marco Di Bello","2025-03-29ComoEmpoli":"Maurizio Mariani","2025-03-29JuventusGenoa":"Antonio Rapuano","2025-03-29LecceRoma":"Gianluca Manganiello","2025-03-29VeneziaBologna":"Marco Di Bello","2024-04-29GenoaCagliari":"Federico Dionisi","2025-08-29CremoneseSassuolo":"Marco Guida","2025-08-29LecceMilan":"Livio Marinelli","2024-09-29ComoVerona":"Antonio Giua","2024-09-29EmpoliFiorentina":"Gianluca Aureliano","2024-09-29NapoliMonza":"Gianluca Manganiello","2024-09-29RomaVenezia":"Rosario Abisso","2024-09-29TorinoLazio":"Simone Sozza","2025-09-29GenoaLazio":"Giovanni Ayroldi","2025-09-29ParmaTorino":"Giuseppe Collu","2023-10-29CagliariFrosinone":"Luca Pairetto","2023-10-29InterRoma":"Fabio Maresca","2023-10-29MonzaUdinese":"Alessandro Prontera","2023-10-29NapoliMilan":"Daniele Orsato","2024-10-29CagliariBologna":"Francesco Fourneau","2024-10-29LecceVerona":"Maurizio Mariani","2024-10-29MilanNapoli":"Andrea Colombo","2025-10-29BolognaTorino":"Giovanni Ayroldi","2025-10-29ComoVerona":"Matteo Marcenaro","2025-10-29GenoaCremonese":"Rosario Abisso","2025-10-29InterFiorentina":"Simone Sozza","2025-10-29JuventusUdinese":"Marco Di Bello","2025-10-29RomaParma":"Valerio Crezzini","2024-11-29CagliariVerona":"Maurizio Mariani","2025-11-29GenoaVerona":"Michael Fabbri","2025-11-29JuventusCagliari":"Valerio Crezzini","2025-11-29MilanLazio":"Giuseppe Collu","2025-11-29ParmaUdinese":"Marco Piccinini","2023-12-29FiorentinaTorino":"Federico La Penna","2023-12-29GenoaInter":"Daniele Doveri","2023-12-29LazioFrosinone":"Ermanno Feliciani","2023-12-29NapoliMonza":"Marco Di Bello","2024-12-29JuventusFiorentina":"Maurizio Mariani","2024-12-29MilanRoma":"Michael Fabbri","2024-12-29NapoliVenezia":"Francesco Cosso","2024-12-29UdineseTorino":"Francesco Fourneau","2025-12-29RomaGenoa":"Marco Di Bello","2026-01-30LazioGenoa":"Luca Zufferli","2024-03-30FiorentinaMilan":"Fabio Maresca","2024-03-30GenoaFrosinone":"Juan Luca Sacchi","2024-03-30LazioJuventus":"Andrea Colombo","2024-03-30NapoliAtalanta":"Luca Pairetto","2024-03-30TorinoMonza":"Gianluca Aureliano","2025-03-30CagliariMonza":"Francesco Fourneau","2025-03-30FiorentinaAtalanta":"Daniele Doveri","2025-03-30InterUdinese":"Daniele Chiffi","2025-03-30NapoliMilan":"Simone Sozza","2024-08-30InterAtalanta":"Matteo Marchetti","2024-08-30VeneziaTorino":"Matteo Marcenaro","2025-08-30BolognaComo":"Daniele Doveri","2025-08-30NapoliCagliari":"Kevin Bonacina","2025-08-30ParmaAtalanta":"Maurizio Mariani","2025-08-30PisaRoma":"Giuseppe Collu","2023-09-30LecceNapoli":"Luca Pairetto","2023-09-30MilanLazio":"Davide Massa","2023-09-30SalernitanaInter":"Rosario Abisso","2024-09-30ParmaCagliari":"Francesco Fourneau","2023-10-30EmpoliAtalanta":"Luca Massimi","2023-10-30LazioFiorentina":"Matteo Marcenaro","2024-10-30AtalantaMonza":"Marco Piccinini","2024-10-30EmpoliInter":"Matteo Marchetti","2024-10-30JuventusParma":"Luca Zufferli","2024-10-30VeneziaUdinese":"Davide Massa","2025-10-30CagliariSassuolo":"Luca Pairetto","2025-10-30PisaLazio":"Davide Massa","2024-11-30BolognaVenezia":"Luca Massimi","2024-11-30ComoMonza":"Juan Luca Sacchi","2024-11-30MilanEmpoli":"Federico Dionisi","2025-11-30AtalantaFiorentina":"Matteo Marcenaro","2025-11-30LecceTorino":"Maurizio Mariani","2025-11-30PisaInter":"Marco Guida","2025-11-30RomaNapoli":"Davide Massa","2023-12-30AtalantaLecce":"Gianluca Manganiello","2023-12-30CagliariEmpoli":"Fabio Maresca","2023-12-30JuventusRoma":"Simone Sozza","2023-12-30MilanSassuolo":"Livio Marinelli","2023-12-30UdineseBologna":"Daniele Orsato","2023-12-30VeronaSalernitana":"Maurizio Mariani","2024-12-30BolognaVerona":"Giovanni Ayroldi","2024-12-30ComoLecce":"Marco Piccinini","2025-01-31ParmaLecce":"Simone Sozza","2026-01-31CagliariVerona":"Kevin Bonacina","2026-01-31NapoliFiorentina":"Federico La Penna","2026-01-31PisaSassuolo":"Alberto Arena","2025-03-31LazioTorino":"Davide Massa","2025-03-31VeronaParma":"Juan Luca Sacchi","2024-08-31BolognaEmpoli":"Livio Marinelli","2024-08-31LazioMilan":"Davide Massa","2024-08-31LecceCagliari":"Michael Fabbri","2024-08-31NapoliParma":"Paride Tremolada","2025-08-31GenoaJuventus":"Daniele Chiffi","2025-08-31InterUdinese":"Matteo Marchetti","2025-08-31LazioVerona":"Valerio Crezzini","2025-08-31TorinoFiorentina":"Rosario Abisso","2024-10-31ComoLazio":"Luca Pairetto","2024-10-31GenoaFiorentina":"Daniele Chiffi","2024-10-31RomaTorino":"Michael Fabbri"};
+const CARD_W=0.614,CARD_K=5;
+let CARD_HIST=null;
+// storico: arbitri incorporati, più quelli dei CSV arbitri caricati (hanno la precedenza)
+function cardHistory(){
+  if(CARD_HIST)return CARD_HIST;
+  const extra=new Map();
+  for(const m of [...DB,...(typeof REFM!=='undefined'?REFM:[])])if(m.Referee)extra.set(mid(m),m.Referee);
+  CARD_HIST=DB.filter(m=>m.HCT!=null&&m.ACT!=null).map(m=>({d:m.Date,t:m.HCT+m.ACT,r:extra.get(mid(m))||CARD_REFS[mid(m)]})).filter(m=>m.r);
+  return CARD_HIST;
 }
-function roiLabel(){const o=document.querySelector('#roiSeasonFilter option[value="complete"]');if(o)o.textContent=periodLabel()}
+const cardKey=n=>String(n||'').toLowerCase().replace(/[^a-zà-ÿ]/g,'');
+// scostamento dell'arbitro dalla media cartellini, solo da partite precedenti, ridotto verso zero
+function cardRefEffect(name,date){
+  const past=cardHistory().filter(m=>m.d<date),k=cardKey(name);
+  if(!k||!past.length)return{f:0,n:0};
+  const mean=past.reduce((s,m)=>s+m.t,0)/past.length,mine=past.filter(m=>cardKey(m.r)===k);
+  return{f:mine.reduce((s,m)=>s+m.t-mean,0)/(mine.length+CARD_K),n:mine.length,avg:mine.length?mine.reduce((s,m)=>s+m.t,0)/mine.length:null,mean};
+}
+const cardShift=(p,f)=>{const q=Math.min(.997,Math.max(.003,p));return 1/(1+Math.exp(-(Math.log(q/(1-q))+CARD_W*f)))};
+function fillCardRefs(){
+  CARD_HIST=null;
+  const el=$('cardRef');if(!el)return;const v=el.value;
+  const names=[...new Map(cardHistory().map(m=>[cardKey(m.r),m.r])).values()].sort((a,b)=>a.localeCompare(b));
+  el.innerHTML='<option value="">Non scelto (nessuna correzione)</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('');el.value=v;
+}
 // controllo dati ricalcolato a ogni caricamento
 function checkData(){
   const box=$('dataCheck');if(!box)return;
-  const stats=NUM.slice(2),seasons={},seen=new Set();let dup=0;
+  const stats=NUM.slice(2).filter(n=>n!=='HC'&&n!=='AC'),seasons={},seen=new Set();let dup=0;
   for(const m of DB){
     const g=seasons[m.season]||(seasons[m.season]={n:0,miss:0,bad:0,from:m.Date,to:m.Date});
     g.n++;if(stats.some(k=>m[k]==null))g.miss++;
@@ -435,26 +411,24 @@ const res=({m,flip})=>{
 const total=(a,b)=>v=>{const m=v.a||v.m;return m[a]==null||m[b]==null?null:m[a]+m[b]};
 
 const MARKETS=[
-  ['Gol totali','FTHG','FTAG',[.5,1.5,2.5,3.5,4.5],2],
-  ['Tiri totali','HS','AS',[19.5,21.5,23.5,25.5,27.5,29.5],6],
-  ['Tiri in porta','HST','AST',[5.5,6.5,7.5,8.5,9.5,10.5],4],
-  ['Corner','HC','AC',[7.5,8.5,9.5,10.5,11.5,12.5],4],
-  ['Cartellini gialli','HY','AY',[2.5,3.5,4.5,5.5,6.5],3],
-  ['Falli commessi','HF','AF',[19.5,21.5,23.5,25.5,27.5,29.5],6]
+  ['Tiri totali','HS','AS',[19.5,21.5,23.5,25.5,27.5,29.5],6,[13.5,15.5,17.5,31.5,33.5]],
+  ['Tiri in porta','HST','AST',[5.5,6.5,7.5,8.5,9.5,10.5],4,[2.5,3.5,4.5,11.5,12.5]],
+  ['Cartellini totali','HCT','ACT',[2.5,3.5,4.5,5.5,6.5],3,[.5,1.5,7.5,8.5]],
+  ['Falli commessi','HF','AF',[19.5,21.5,23.5,25.5,27.5,29.5],6,[13.5,15.5,17.5,31.5,33.5]]
 ];
 const pct=p=>(p*100).toFixed(0)+'%';
 // solo visualizzazione nella tabella di sintesi
-const SHORT={'Falli commessi':'F. commessi','Cartellini gialli':'C. gialli','Tiri in porta':'T. porta','Tiri totali':'T. totali','Gol totali':'G. totali'};
+const SHORT={'Falli commessi':'F. commessi','Cartellini totali':'Cartellini','Tiri in porta':'T. porta','Tiri totali':'T. totali'};
 
 function card(title,opts,note){
   const T=val('thr',50)/100,list=[...opts].sort((x,y)=>x.p-y.p),top=list[list.length-1].p;
   const hidden=list.filter(o=>o.p<=MIN_SHOW).length;
-  return`<article class="ou"><h3>${title}</h3>${list.map(o=>`<div class="opt ${o.p>=T?'safe':''} ${o.p===top?'max':''} ${o.p>MIN_SHOW?'':'low'}"><span>${o.label}</span><span class="bar"><i style="width:${o.p*100}%"></i></span><span>${pct(o.p)}</span></div>`).join('')}${hidden===list.length?'<p class="mut empty">Nessuna voce sopra il 45%.</p>':''}${hiddenBar(hidden)}<p class="mut">${note}</p></article>`;
+  return`<article class="ou"><h3>${title}</h3>${list.map(o=>`<div class="opt ${o.p>=T?'safe':''} ${o.p===top?'max':''} ${o.p>MIN_SHOW?'':'low'}"><span>${o.label}</span><span class="bar"><i style="width:${o.p*100}%"></i></span><span>${pct(o.p)}</span></div>`).join('')}${hidden===list.length?'<p class="mut empty">Nessuna voce sopra il 65%.</p>':''}${hiddenBar(hidden)}<p class="mut">${note}</p></article>`;
 }
-const hiddenBar=n=>n?`<p class="mut">${n} ${n===1?'voce nascosta':'voci nascoste'} (45% o meno)</p><button type="button" class="more" aria-expanded="false">Mostra tutto</button>`:'';
+const hiddenBar=n=>n?`<p class="mut">${n} ${n===1?'voce nascosta':'voci nascoste'} (65% o meno)</p><button type="button" class="more" aria-expanded="false">Mostra tutto</button>`:'';
 
-// Card Under/Over: blocchi separati, Over crescente, Under decrescente, visibili solo le voci > 45%
-const MIN_SHOW=.45,CONS=.8;
+// Card Under/Over: blocchi separati, Over crescente, Under decrescente, visibili solo le voci > 65%
+const MIN_SHOW=.65,CONS=.8;
 function ouCard(name,over,under,note){
   const T=val('thr',50)/100;
   const ov=[...over].sort((x,y)=>x.line-y.line),un=[...under].sort((x,y)=>y.line-x.line);
@@ -464,7 +438,7 @@ function ouCard(name,over,under,note){
   const cons=[ov.filter(o=>o.p>=CONS).pop(),un.filter(o=>o.p>=CONS).pop()].filter(Boolean);
   const shown=all.filter(o=>o.p>MIN_SHOW).length;
   const row=o=>`<div class="opt ${o.p>=T?'safe':''} ${o===top?'max':''} ${o.p>MIN_SHOW?'':'low'}"><span>${o.label}</span><span class="bar"><i style="width:${o.p*100}%"></i></span><span>${pct(o.p)}</span></div>`;
-  const block=(title,l)=>`<h4>${title}</h4>${l.map(row).join('')}${l.some(o=>o.p>MIN_SHOW)?'':'<p class="mut empty">Nessuna soglia sopra il 45%.</p>'}`;
+  const block=(title,l)=>`<h4>${title}</h4>${l.map(row).join('')}${l.some(o=>o.p>MIN_SHOW)?'':'<p class="mut empty">Nessuna soglia sopra il 65%.</p>'}`;
   return`<article class="ou"><h3>${name}</h3>
 <span class="top">Top: ${top.label} (${pct(top.p)})</span>
 <p class="cons">Scala più conservativa (almeno 80%): ${cons.length?cons.map(o=>`<b>${o.label}</b> (${pct(o.p)})`).join(', '):'nessuna soglia'}</p>
@@ -686,7 +660,7 @@ function crossCard(c,T){
     return out.length?`<div>${label}: ${out.map(([l,p])=>`<span class="${p<T?'ss':''}">${l} ${pct(p)}${p<T?' (s.s.)':''}</span>`).join(' · ')}</div>`:'';
   };
   const boxes=c.groups.map(([title,l])=>{
-    const stats=[['Gol','FTHG','FTAG','Gol totali'],['Falli','HF','AF','Falli commessi'],['Gialli','HY','AY','Cartellini gialli'],['Rossi','HR','AR'],['Corner','HC','AC','Corner']].map(([n,x,y,market])=>{
+    const stats=[['Gol','FTHG','FTAG'],['Falli','HF','AF','Falli commessi'],['Gialli','HY','AY'],['Rossi','HR','AR']].map(([n,x,y,market])=>{
       const v=totals(l,x,y);
       if(!v.length)return'';
       const lines=market&&MARKETS.find(m=>m[0]===market)[3];
@@ -695,7 +669,7 @@ function crossCard(c,T){
     return`<article><h3>${esc(title)}</h3><p>N=${l.length} · affidabilità ${rel(l.length)}${badge(l.length)}</p>${stats||'<p class="mut">Nessun dato.</p>'}</article>`;
   }).join('');
   const n=c.pool.length;
-  return wrap(`<p class="mut">Arbitro: <b>${esc(c.name)}</b>. Tutte le stagioni. Percentuali ridotte verso la media generale dell\'arbitro (k=${kS()}). Partite distinte con una delle due squadre: ${n}${badge(n)}. Peso massimo della correzione su Over/Under di gol, falli e gialli: ${pct(crossW(n))} (nullo sotto 3 partite con dato).</p><div class="grid">${boxes}</div>`);
+  return wrap(`<p class="mut">Arbitro: <b>${esc(c.name)}</b>. Tutte le stagioni. Percentuali ridotte verso la media generale dell\'arbitro (k=${kS()}). Partite distinte con una delle due squadre: ${n}${badge(n)}. Peso massimo della correzione su Over/Under di gol, falli e cartellini: ${pct(crossW(n))} (nullo sotto 3 partite con dato).</p><div class="grid">${boxes}</div>`);
 }
 
 // ---- Pesi recenti, forza avversario, shrinkage, contesto, storico ----
@@ -744,14 +718,15 @@ function decorate(S,h,a){
 }
 function saveLog(){try{localStorage.setItem(LOG_KEY,JSON.stringify(LOG))}catch(e){alert('Salvataggio non riuscito')}}
 // campi inseribili a mano: [chiave, etichetta, colonna CSV]
-const REAL=[['FTHG','Gol casa'],['FTAG','Gol trasferta'],['HY','Gialli totali'],['HF','Falli totali'],['HS','Tiri totali'],['HST','Tiri in porta'],['HC','Corner totali']];
+const REAL=[['FTHG','Gol casa'],['FTAG','Gol trasferta'],['HCT','Cartellini totali (gialli + rossi)'],['HF','Falli totali'],['HS','Tiri totali'],['HST','Tiri in porta']];
 function outcome(p,m){
   const has=k=>m[k]!=null,goals=has('FTHG')&&has('FTAG');
   if(p.market==='Esito'){
     const r=goals?(m.FTHG>m.FTAG?'1':m.FTHG<m.FTAG?'2':'X'):{V:'1',P:'X',S:'2'}[m.res];
     return r?p.label.includes(r):null;
   }
-  const mk=MARKETS.find(x=>x[0]===p.market);
+  // pronostici salvati con versioni precedenti (solo gialli)
+  const mk=p.market==='Cartellini gialli'?[p.market,'HY','AY']:MARKETS.find(x=>x[0]===p.market);
   if(!mk)return null;
   const[,x,y]=mk,[dir,line]=p.label.split(' ');
   let t=null;
@@ -823,7 +798,7 @@ const Rose=(()=>{
 const PL_KEY='serieA_roster_v2',AB_KEY='serieA_absences_v2';
 const GATE={min:90,share:.07,perApp:10},ROLE={fwd:'FWD',att:'FWD',mid:'MID',cen:'MID',def:'DEF',dif:'DEF',gk:'GK',por:'GK'};
 const F={team:['team','squadra'],name:['player','giocatore','nome','name'],role:['role','ruolo'],status:['status','stato'],pres:['appearances','presenze','pres','apps'],starts:['starts','titolarita'],min:['minutes','minuti','min'],goals:['goals','gol','g'],ast:['assists','assist','ast','a'],shots:['shots','tiri','sh'],yel:['yellow_cards','gialli','yel','yc'],ct:['contrasts','contrasti','tackles'],ga:['ga','gol_subiti'],fc:['fouls_committed','fc','fouls'],cf:['corners_for','cf','corners'],ca:['corners_against','ca']};
-const EXTRA_COL={shots:'HS',yel:'HY',fc:'HF',cf:'HC',ca:'HC'};
+const EXTRA_COL={shots:'HS',yel:'HCT',fc:'HF',cf:'HC',ca:'HC'};
 let PL=[],plSkip='',AB={md:17,sel:{},blocks:[]};
 const tok=n=>flat(n).split(/[^a-z]+/).filter(Boolean);
 const same=(a,b)=>{const x=tok(a),y=tok(b);return x.every(t=>y.includes(t))||y.every(t=>x.includes(t))};
@@ -917,7 +892,7 @@ function context(){
   for(const s of[h,a])if(s.i){goals+=clamp(s.i.def-s.i.atk,-.25,.25);for(const k in s.i.x)x[k]=(x[k]||0)+s.i.x[k]}
   const manualG=h.goals+a.goals;
   goals=manualG+clamp(goals-manualG,-.2,.2);
-  for(const[k,c]of Object.entries({HS:2,HC:1,HF:1.5,HY:.5}))if(k in x)x[k]=clamp(x[k],-c,c);
+  for(const[k,c]of Object.entries({HS:2,HC:1,HF:1.5,HCT:.5}))if(k in x)x[k]=clamp(x[k],-c,c);
   return{home:a.points-h.points,goals,x,note:use?[h.note,a.note].filter(Boolean).join('. '):'Base: assenti esclusi'};
 }
 // probabilità di superare la linea (Poisson)
@@ -1048,7 +1023,7 @@ function runBacktest(){
         if(i&&data[i-1].Date!==m.Date)EVENT_CACHE.clear();
         const past=data.slice(0,i).filter(q=>q.Date<m.Date);i++;
         let r=null;
-        if(past.length){SIM={h:m.HomeTeam,a:m.AwayTeam,date:m.Date};try{r=renderCore()}finally{SIM=null}}
+        if(past.length){SIM={h:m.HomeTeam,a:m.AwayTeam,date:m.Date,cardRef:cardHistory().length?((typeof REFM!=='undefined'&&REFM.find(q=>mid(q)===mid(m))?.Referee)||m.Referee||CARD_REFS[mid(m)]||''):''};try{r=renderCore()}finally{SIM=null}}
         if(!r){warmup++;continue}
         const ref=past.slice(-380),freq=f=>ref.filter(f).length/ref.length;
         const teamHistory=Math.min(past.filter(q=>q.HomeTeam===m.HomeTeam).length,past.filter(q=>q.AwayTeam===m.AwayTeam).length);
@@ -1057,13 +1032,20 @@ function runBacktest(){
         for(const p of r.picks){const won=btSettle(m,p);if(won===null)continue;const g=pickStats[p.market]||(pickStats[p.market]={n:0,p:0,w:0});g.n++;g.p+=p.p;g.w+=won?1:0}
         records.push({date:m.Date,home:m.HomeTeam,away:m.AwayTeam,id:`${m.Date}|${teamKey(m.HomeTeam)}|${teamKey(m.AwayTeam)}`,
           p:r.p,b:[freq(q=>q.FTHG>q.FTAG),freq(q=>q.FTHG===q.FTAG),freq(q=>q.FTHG<q.FTAG)],y:m.FTHG>m.FTAG?0:m.FTHG===m.FTAG?1:2,
-          over:r.marketProbs.find(x=>x.market==='Gol totali').lines.find(x=>x.line===2.5).over,baseOver:freq(q=>q.FTHG+q.FTAG>2.5),actualOver:m.FTHG+m.FTAG>2.5,
           bestScore:r.pm?scoreGrid(r.pm.home,r.pm.away)[0].score:'',actualScore:`${m.FTHG}-${m.FTAG}`,
-          season:m.season||'N/D',era:v10Era(m.Date),covid:v10Covid(m.Date),priorMatches:past.length,teamHistory,confidence,marketProbs:r.marketProbs});
+          season:m.season||'N/D',era:v10Era(m.Date),covid:v10Covid(m.Date),priorMatches:past.length,teamHistory,confidence,marketProbs:r.marketProbs,allLines:r.allLines,total:Object.fromEntries(MARKETS.map(([n,x,y])=>[n,m[x]==null||m[y]==null?null:m[x]+m[y]]))});
       }
       if(i<data.length){status.textContent=`Backtest in corso: ${i-first} di ${data.length-first} partite…`;setTimeout(step,0);return}
       if(!records.length)return stop('Nessuna previsione valutabile.');
       BT_RECORDS=records.slice();
+      const T=val('thr',50)/100;
+      const lineRows=MARKETS.map(([name])=>{
+        const g=new Map();
+        for(const r of records){const t=r.total[name],mk=r.allLines.find(q=>q.market===name);if(t===null||!mk)continue;
+          for(const{line,over}of mk.lines){const v=g.get(line)||{n:0,p:0,w:0,k:0,kp:0,kw:0};g.set(line,v);
+            const hit=t>line;v.n++;v.p+=over;v.w+=hit;
+            const c=Math.max(over,1-over);if(c>=T){v.k++;v.kp+=c;v.kw+=over>=.5?hit:!hit}}}
+        return`<details><summary>${esc(name)}</summary><div class="scroll"><table><tr><th>Soglia</th><th>Partite</th><th>Over previsto</th><th>Over uscito</th><th>Casi sicuri</th><th>Previsti</th><th>Presi</th></tr>${[...g].sort((a,b)=>a[0]-b[0]).map(([l,v])=>`<tr><td>${l}</td><td>${v.n}</td><td>${pct(v.p/v.n)}</td><td>${pct(v.w/v.n)}</td><td>${v.k}</td><td>${v.k?pct(v.kp/v.k):'—'}</td><td>${v.k?pct(v.kw/v.k):'—'}</td></tr>`).join('')}</table></div></details>`}).join('');
       const pickRows=Object.entries(pickStats).map(([name,g])=>`<tr><td>${esc(name)}</td><td>${g.n}</td><td>${pct(g.p/g.n)}</td><td>${pct(g.w/g.n)}</td></tr>`).join('');
       const metric=arr=>{let ll=0,br=0,ok=0,n=arr.length;arr.forEach(r=>{const p=r.p,y=r.y;ll-=Math.log(Math.max(1e-12,p[y]));br+=p.reduce((z,x,j)=>z+(x-(j===y?1:0))**2,0);if(p.indexOf(Math.max(...p))===y)ok++});return n?{n,acc:ok/n,ll:ll/n,br:br/n}:{n:0,acc:NaN,ll:NaN,br:NaN}};
       const metricBase=arr=>metric(arr.map(r=>({p:r.b,y:r.y})));
@@ -1073,19 +1055,18 @@ function runBacktest(){
       const selected=hold.filter(r=>Math.max(...r.p)>=.55),sm=metric(selected);
       const calBins=[[0,.5],[.5,.55],[.55,.6],[.6,.65],[.65,.7],[.7,.8],[.8,1.001]];
       const cal=calBins.map(([lo,hi])=>{const a=hold.filter(r=>Math.max(...r.p)>=lo&&Math.max(...r.p)<hi);if(!a.length)return'';const conf=a.reduce((z,r)=>z+Math.max(...r.p),0)/a.length,hit=a.filter(r=>r.p.indexOf(Math.max(...r.p))===r.y).length/a.length;return`<tr><td>${Math.round(lo*100)}–${Math.round(hi*100)}%</td><td>${a.length}</td><td>${pct(conf)}</td><td>${pct(hit)}</td></tr>`}).filter(Boolean).join('');
-      const overMetric=arr=>{let br=0,ok=0;arr.forEach(r=>{const y=r.actualOver?1:0;br+=(r.over-y)**2;if((r.over>=.5)===!!y)ok++});return{n:arr.length,brier:arr.length?br/arr.length:NaN,acc:arr.length?ok/arr.length:NaN}};
-      const ov=overMetric(records),ovHold=overMetric(hold);
       box.innerHTML=`<div class="grid"><article><h3>Walk-forward · archivio</h3><p>Previsioni: <b>${all.n}</b></p><p>Accuratezza 1X2: <b>${pct(all.acc)}</b></p><p>Log Loss: <b>${all.ll.toFixed(3)}</b></p><p>Brier: <b>${all.br.toFixed(3)}</b></p></article><article><h3>Baseline di lega · archivio</h3><p>Accuratezza: <b>${pct(baseAll.acc)}</b></p><p>Log Loss: <b>${baseAll.ll.toFixed(3)}</b></p><p>Brier: <b>${baseAll.br.toFixed(3)}</b></p></article><article><h3>Holdout 2026/27</h3><p>Partite: <b>${hm.n}</b></p><p>Accuratezza: <b>${pct(hm.acc)}</b></p><p>Log Loss: <b>${hm.ll.toFixed(3)}</b></p><p>Brier: <b>${hm.br.toFixed(3)}</b></p></article></div>
-      <p><b>Stesso motore di “Calcola”:</b> ogni partita è ricalcolata con H2H, forma, classifica, Poisson e Probability Engine, usando le impostazioni attuali e solo partite di date precedenti. Arbitro e assenti sono esclusi. La baseline è la frequenza delle 380 partite precedenti.</p>
+      <p><b>Stesso motore di “Calcola”:</b> ogni partita è ricalcolata con H2H, forma, classifica, Poisson e Probability Engine, usando le impostazioni attuali e solo partite di date precedenti. Gli assenti sono esclusi; l’arbitro corregge solo i cartellini, nelle partite in cui è noto. La baseline è la frequenza delle 380 partite precedenti.</p>
+      <p class="warn"><b>Limiti:</b> i coefficienti di calibrazione e i K sono fissi nel codice: se scelti anche su queste partite, i risultati sono ottimistici.</p>
       <h3>Percentuali della Sintesi: previste e reali</h3><div class="scroll"><table><tr><th>Mercato</th><th>N</th><th>Prevista</th><th>Presa</th></tr>${pickRows}</table></div>
+      <h3>Ogni singola soglia</h3><p class="mut">“Casi sicuri”: partite in cui Over o Under raggiunge la sicurezza minima impostata. Con poche partite le percentuali oscillano molto.</p>${lineRows}
       <p><b>Affidabilità del campione squadra:</b> bassa ${lowConfidence}, media ${mediumConfidence}, più alta ${highConfidence}. Classi basate sul minore numero di precedenti casa della squadra di casa e precedenti trasferta della squadra ospite (bassa &lt;3, media 3–7, più alta ≥8); non sono probabilità di successo.</p>
       <p><b>Confronto holdout:</b> modello Log Loss ${hm.ll.toFixed(3)} vs baseline ${hb.ll.toFixed(3)}; Brier ${hm.br.toFixed(3)} vs baseline ${hb.br.toFixed(3)}. Copertura prudenziale max 1X2 ≥55%: ${sm.n}/${hm.n} partite, accuratezza ${pct(sm.acc)}.</p>
-      <p><b>Over 2.5:</b> Brier archivio ${ov.brier.toFixed(3)}, accuratezza ${pct(ov.acc)}; holdout Brier ${ovHold.brier.toFixed(3)}, accuratezza ${pct(ovHold.acc)} (N=${ovHold.n}).</p>
       <h3>Risultati per stagione</h3><div class="scroll"><table><tr><th>Stagione</th><th>N</th><th>Accuratezza</th><th>Log Loss</th><th>Brier</th></tr>${seasons}</table></div>
       <h3>Confronto per epoca regolamentare</h3><p class="mut">VAR è presente in tutte le stagioni analizzate (introdotto in Serie A nel 2017/18). Le etichette descrivono le successive fasi IFAB sulla regola del fallo di mano; non presumono che il VAR da solo abbia causato le variazioni.</p><div class="scroll"><table><tr><th>Epoca</th><th>N</th><th>Acc.</th><th>Log Loss</th><th>Brier</th><th>Baseline LL</th><th>Δ LL</th></tr>${byGroup('era')}</table></div>
       <h3>Confronto COVID e pubblico</h3><p class="mut">Classificazione temporale diagnostica, non una stima causale: il periodo COVID include sospensione, porte chiuse e restrizioni; il rientro pubblico comprende capienze e limitazioni graduali.</p><div class="scroll"><table><tr><th>Periodo</th><th>N</th><th>Acc.</th><th>Log Loss</th><th>Brier</th><th>Baseline LL</th><th>Δ LL</th></tr>${byGroup('covid')}</table></div>
       <h3>Calibrazione holdout 2026/27</h3><div class="scroll"><table><tr><th>Probabilità max</th><th>N</th><th>Media prevista</th><th>Successo reale</th></tr>${cal}</table></div>
-      <p class="warn"><b>Limiti:</b> l'analisi per epoca è descrittiva e non dimostra causalità. Non sono disponibili indicatori partita-per-partita di pubblico presente, protocollo sanitario o istruzioni arbitrali. Il database incorporato non contiene una stagione 2017/18 verificata: non viene inventata né simulata. Per migliorare ulteriormente le primissime previsioni del 2018/19, è possibile importare un CSV I1 2017/18 nella sezione iniziale; quei risultati saranno usati solo come passato e non entreranno nel ROI delle stagioni selezionate. Le quote storiche non modificano le probabilità del modello. I coefficienti di calibrazione e i K sono fissi nel codice: se scelti anche su queste partite, i risultati sono ottimistici.</p>`;
+      `;
       stop(`Backtest completato: ${records.length} previsioni con il motore di Calcola; ${warmup} partite senza storico.`);
     }catch(e){stop('Errore nel backtest: '+e.message)}
   };
@@ -1148,13 +1129,9 @@ const EVENT_CFG={
     '19.5':[1.163221,.010185,true],'21.5':[1.228900,-.005759,true],
     '23.5':[1.269814,-.025935,true],'25.5':[1.381212,.152415,true],
     '27.5':[1.289526,.214721,true],'29.5':[1.424502,.283061,true]}},
-  HY:{name:'Cartellini gialli',alpha:.02,lines:{
-    '2.5':[.837934,.345419,true],'3.5':[1.042434,.091838,true],
-    '4.5':[.968580,-.024393,false],'5.5':[.755686,-.438843,true],
-    '6.5':[.956824,-.307187,true]}},
-  HST:{name:'Tiri in porta',alpha:.04,lines:{}},
-  HC:{name:'Corner',alpha:.035,lines:{}}
-};
+  HCT:{name:'Cartellini totali',alpha:.02,lines:{}},
+  HST:{name:'Tiri in porta',alpha:.04,lines:{}}
+  };
 const EVENT_CACHE=new Map();
 function eventState(){return{league:{hF:0,hN:0,aF:0,aN:0},teams:new Map(),errors:[]}}
 function eventTeam(st,t){if(!st.teams.has(t))st.teams.set(t,{hF:0,hA:0,hN:0,aF:0,aA:0,aN:0});return st.teams.get(t)}
@@ -1172,7 +1149,7 @@ function eventK(keyH,line=null){
   };
   const value=specific[keyH]?.[String(line)];
   if(value!==undefined)return value;
-  if(keyH==='HY'||keyH==='HC')return 10;
+  if(keyH==='HCT')return 10;
   return keyH==='HS'?5:keyH==='HF'?8:8;
 }
 function eventRaw(st,home,away,keyH,keyA,k=8){
@@ -1263,15 +1240,15 @@ function renderCore(){
   decorate(S,h,a);
   const base=prob(S,()=>true);
   if(!base){if(SIM)return null;out.innerHTML='<p class="warn">Nessuna partita con questi filtri e pesi.</p>';return}
-  const cards=[],picks=[],marketProbabilities=[];
+  const cards=[],picks=[],marketProbabilities=[],allLines=[];
   const pm=poissonModel(h,a);
   const targetDate=SIM?SIM.date:$('matchDate').value||new Date().toISOString().slice(0,10);
-  const eventModels={HS:eventForecast(h,a,'HS','AS',targetDate),HF:eventForecast(h,a,'HF','AF',targetDate),HY:eventForecast(h,a,'HY','AY',targetDate),HST:eventForecast(h,a,'HST','AST',targetDate),HC:eventForecast(h,a,'HC','AC',targetDate)};
+  const eventModels={HS:eventForecast(h,a,'HS','AS',targetDate),HF:eventForecast(h,a,'HF','AF',targetDate),HCT:eventForecast(h,a,'HCT','ACT',targetDate),HST:eventForecast(h,a,'HST','AST',targetDate)};
   // nel backtest niente arbitro né assenti: non esistono dati storici senza informazioni future
   const adj=SIM?null:refAdjust(),cross=SIM?{pool:[]}:crosses(h,a),ctx=SIM?{home:0,goals:0,x:{},note:''}:context();
   if(adj&&!$('refOk').checked){adj.goals/=2;adj.home/=2}
   const corr={home:(adj?.home||0)+ctx.home,goals:(adj?.goals||0)+ctx.goals};
-  const goalSum=prob(S,()=>true)&&(()=>{
+  const goalSum=corr.goals&&prob(S,()=>true)&&(()=>{
     // media gol ponderata del campione, ricavata dalle frequenze Over
     let t=0;
     for(let i=0;i<15;i++)t+=prob(S,v=>v.m.FTHG+v.m.FTAG>i).p;
@@ -1294,7 +1271,9 @@ function renderCore(){
   cards.push(card('Esito (1, X, 2 e doppia chance)',[...single,...dbl],`${base.n} partite`));
   pick('Esito',best(single).p>=T?best(single):best(dbl));
 
-  for(const[name,x,y,lines,width]of MARKETS){
+  for(const[name,x,y,main,width,extra=[]]of MARKETS){
+    // lines = tutte le soglie mostrate; main = soglie storiche, con calcolo invariato
+    const lines=[...main,...extra].sort((p,q)=>p-q);
     const t=total(x,y),test=f=>v=>t(v)===null?null:f(t(v));
     const info=prob(S,test(()=>true));
     if(!info){cards.push(`<article><h3>${name}</h3><p>N/D: dato assente nel campione.</p></article>`);continue}
@@ -1317,29 +1296,47 @@ function renderCore(){
       lines.forEach((l,i)=>{const lineK=eventK(x,l);const lineModel=lineK===eventK(x)?eventModelAdj:eventForecast(h,a,x,y,targetDate,lineK);const lineAdj=lineModel?{...lineModel,mean:Math.max(.1,lineModel.mean+eventAdj)}:null;const ep=eventProbability(lineAdj||eventModelAdj,x,l);if(ep!=null)over[i].p=ep;under[i].p=1-over[i].p});
     }
     // Precedenti Arbitro × Squadre: dopo il motore eventi, che altrimenti li sovrascrive
-    const cv=['FTHG','HF','HY'].includes(x)?totals(cross.pool,x,y):[],cw=crossW(cv.length);
+    const cardPool=x==='HCT'?cross.pool.map(q=>{const v=q.m||q;return v.HY==null||v.AY==null?q:{HCT:v.HY+(v.HR||0),ACT:v.AY+(v.AR||0)}}):cross.pool;
+    const cv=['FTHG','HF'].includes(x)?totals(cardPool,x,y):[],cw=crossW(cv.length);
     if(cw)lines.forEach((l,i)=>{
       const lg=BASE.map(total(x,y)).filter(s=>s!==null),k=kS();
       const f=(cv.filter(s=>s>l).length+k*lg.filter(s=>s>l).length/lg.length)/(cv.length+k);
       over[i].p=over[i].p*(1-cw)+f*cw;
       under[i].p=1-over[i].p;
     });
-    over.forEach((o,i)=>{if(i)o.p=Math.min(o.p,over[i-1].p);under[i].p=1-o.p});
-    marketProbabilities.push({market:name,lines:over.map((o,i)=>({line:o.line,over:o.p,under:under[i].p}))});
-    let band;
-    for(let lo=0;lo<=60;lo++){
+    let cardNote='';
+    if(x==='HCT'){
+      const name=SIM?SIM.cardRef:$('cardRef').value,eff=cardRefEffect(name,targetDate);
+      if(name&&eff.n)over.forEach((o,i)=>{o.p=cardShift(o.p,eff.f);under[i].p=1-o.p});
+      cardNote=name?(eff.n?`Arbitro ${esc(name)}: media ${eff.avg.toFixed(1).replace('.',',')} cartellini in ${eff.n} partite (generale ${eff.mean.toFixed(1).replace('.',',')}), correzione applicata. `:'Arbitro senza partite precedenti: nessuna correzione. '):'Scegli l’arbitro per applicare la correzione. ';
+    }
+    const xc={HS:[.017,1.306],HST:[-.061,1.038]}[x];
+    if(xc)over.forEach((o,i)=>{if(main.includes(o.line))return;const q=Math.min(.999,Math.max(.001,o.p));o.p=1/(1+Math.exp(-(xc[0]+xc[1]*Math.log(q/(1-q)))));under[i].p=1-o.p});
+    // monotonia: prima le soglie storiche (come prima), poi quelle aggiunte si adeguano senza modificarle
+    const mainOver=over.filter(o=>main.includes(o.line));
+    mainOver.forEach((o,i)=>{if(i)o.p=Math.min(o.p,mainOver[i-1].p)});
+    for(let i=over.length-2;i>=0;i--)if(over[i].line<main[0])over[i].p=Math.max(over[i].p,over[i+1].p);
+    for(let i=1;i<over.length;i++)if(over[i].line>main[main.length-1])over[i].p=Math.min(over[i].p,over[i-1].p);
+    over.forEach((o,i)=>under[i].p=1-o.p);
+    marketProbabilities.push({market:name,lines:mainOver.map(o=>({line:o.line,over:o.p,under:1-o.p}))});
+    allLines.push({market:name,lines:over.map(o=>({line:o.line,over:o.p}))});
+    let band={p:0};
+    for(let lo=0;!SIM&&lo<=60;lo++){
       const o=opt(`${lo}–${lo+width-1}`,test(s=>s>=lo&&s<lo+width));
-      if(!band||o.p>band.p)band=o;
+      if(o.p>band.p)band=o;
     }
     // Over più alto e Under più basso che restano sopra la soglia
     const cand=[over.filter(o=>o.p>=T).pop(),under.find(o=>o.p>=T)].filter(Boolean);
     const sel=best(cand.length?cand:[...over,...under]);
-    cards.push(ouCard(name,over,under,`${eventModel?(()=>{const q10=eventQuantile(eventModel.mean,eventModel.alpha,.10),q90=eventQuantile(eventModel.mean,eventModel.alpha,.90),q05=eventQuantile(eventModel.mean,eventModel.alpha,.05),q95=eventQuantile(eventModel.mean,eventModel.alpha,.95);return `Motore probabilistico: media ${eventModel.mean.toFixed(1)} (casa ${eventModel.home.toFixed(1)} · trasferta ${eventModel.away.toFixed(1)}); intervallo 80% ${q10}–${q90}, 90% ${q05}–${q95}; correzione recente ${eventModel.bias>=0?'+':''}${eventModel.bias.toFixed(2)}.${EVENT_CFG[x]?.lines&&Object.keys(EVENT_CFG[x].lines).length===0?' Calibrazione specifica delle soglie non ancora disponibile: probabilità grezze, da interpretare con prudenza.':''} `})():''}${band.p>MIN_SHOW?`Fascia più frequente: <b>${band.label}</b> (${pct(band.p)}). `:''}${info.n} partite con dato.`));
+    const calibrated=main.filter(l=>EVENT_CFG[x]?.lines[String(l)]?.[2]);
+    const kind=calibrated.length?`Soglie con calibrazione propria: ${calibrated.join(' · ')}. Le altre soglie storiche sono teoriche.`:'Soglie senza calibrazione dedicata.';
+    const extraNote=x==='HS'||x==='HST'?' Le soglie aggiunte hanno una calibrazione comune.':'';
+    cards.push(ouCard(name,over,under,`${cardNote}${kind}${extraNote} `+`${eventModel?(()=>{const q10=eventQuantile(eventModel.mean,eventModel.alpha,.10),q90=eventQuantile(eventModel.mean,eventModel.alpha,.90),q05=eventQuantile(eventModel.mean,eventModel.alpha,.05),q95=eventQuantile(eventModel.mean,eventModel.alpha,.95);return `Motore probabilistico: media ${eventModel.mean.toFixed(1)} (casa ${eventModel.home.toFixed(1)} · trasferta ${eventModel.away.toFixed(1)}); intervallo 80% ${q10}–${q90}, 90% ${q05}–${q95}; correzione recente ${eventModel.bias>=0?'+':''}${eventModel.bias.toFixed(2)}.${EVENT_CFG[x]?.lines&&Object.keys(EVENT_CFG[x].lines).length===0?' Calibrazione specifica delle soglie non ancora disponibile: probabilità grezze, da interpretare con prudenza.':''} `})():''}${band.p>MIN_SHOW?`Fascia più frequente: <b>${band.label}</b> (${pct(band.p)}). `:''}${info.n} partite con dato.`));
     pick(name,sel,band.p>MIN_SHOW?`fascia ${band.label}: ${pct(band.p)}`:'');
   }
 
   picks.sort((x,y)=>y.p-x.p);
-  if(SIM)return{p:single.map(o=>o.p),picks,marketProbs:marketProbabilities,pm};
+  if(SIM)return{p:single.map(o=>o.p),picks,marketProbs:marketProbabilities,allLines,pm};
   const now=new Date(),date=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
   LAST={date,targetDate:$('matchDate').value||date,savedAt:new Date().toISOString(),h,a,mode:$('mode').value,k:kS(),picks:picks.map(({market,label,p})=>({market,label,p,ss:p<T})),marketProbs:marketProbabilities,eventModels:Object.fromEntries(Object.entries(eventModels).map(([k,v])=>[k,v?{home:v.home,away:v.away,mean:v.mean,bias:v.bias,alpha:v.alpha}:null]))};
   const ns=S.map(c=>new Set(c.subs.flat().map(v=>v.m)).size);
@@ -1359,7 +1356,7 @@ ${base.n<15?'<p class="warn">Campione piccolo: le percentuali sono poco affidabi
 <div class="scroll"><table class="picks"><tr><th>Mercato</th><th>Selezione</th><th>Frequenza</th><th>N</th><th>Note</th></tr>
 ${picks.map(p=>`<tr class="${p.p>MIN_SHOW?'':'low'}"><td>${SHORT[p.market]||p.market}</td><td><b>${p.label}</b></td><td${p.p<T?' class="ss"':''}>${pct(p.p)}${p.p<T?' (s.s.)':''}</td><td>${p.n}<br><small class="mut">${rel(p.ne)}</small></td><td>${p.extra}</td></tr>`).join('')}</table></div>
 <p class="mut legend">s.s. = sotto soglia · N = partite del campione</p>${hiddenBar(low)}
-<p class="warn">Gol: frequenze storiche e modello Poisson. Tiri, falli e gialli: Probability Engine con attacco/concessioni, correzione dinamica, distribuzione discreta e calibrazione per soglia. Le probabilità non sono certezze. La calibrazione va verificata su stagioni non usate per stimare il modello. Non tengono conto di formazioni o infortuni${adj||crossW(cross.pool.length)?'':' né dell\'arbitro'}. Le selezioni non sono indipendenti: non moltiplicare le percentuali tra loro.</p></section>
+<p class="warn">Gol: frequenze storiche e modello Poisson. Tiri, falli e cartellini (gialli + rossi, ciascuno conta 1): Probability Engine con attacco/concessioni, correzione dinamica, distribuzione discreta e calibrazione per soglia. Le probabilità non sono certezze. La calibrazione va verificata su stagioni non usate per stimare il modello. Non tengono conto di formazioni o infortuni${adj||crossW(cross.pool.length)?'':' né dell\'arbitro'}. Le selezioni non sono indipendenti: non moltiplicare le percentuali tra loro.</p></section>
 ${crossCard(cross,T)}
 <div class="grid">${cards.join('')}</div>`;
 }
@@ -1377,9 +1374,9 @@ function renderTeams(){
       });
       return den?(sum/den).toFixed(1):'N/D';
     };
-    return`<tr><td>${esc(t)}</td><td>${l.length}</td>${[['FTHG','FTAG'],['FTAG','FTHG'],['HS','AS'],['HST','AST'],['HC','AC'],['HY','AY'],['HF','AF']].map(c=>`<td>${avg(...c)}</td>`).join('')}</tr>`;
+    return`<tr><td>${esc(t)}</td><td>${l.length}</td>${[['FTHG','FTAG'],['FTAG','FTHG'],['HS','AS'],['HST','AST'],['HCT','ACT'],['HF','AF']].map(c=>`<td>${avg(...c)}</td>`).join('')}</tr>`;
   });
-  $('teams').innerHTML=`<table><tr>${['Squadra','N','Gol fatti','Gol subiti','Tiri','In porta','Corner','Gialli','Falli'].map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table>`;
+  $('teams').innerHTML=`<table><tr>${['Squadra','N','Gol fatti','Gol subiti','Tiri','In porta','Cartellini','Falli'].map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table>`;
 }
 
 const stale=()=>{if($('out').innerHTML)$('stale').hidden=false};
@@ -1397,7 +1394,7 @@ $('out').addEventListener('click',e=>{
   const target=new Date((LAST.targetDate||LAST.date)+'T00:00:00');
   if(!LAST.targetDate||!Number.isFinite(+target)||target<=today){alert('Per il test prospettico scegli una Data partita futura (da domani in poi), poi ricalcola e salva.');return}
   if(DB.some(m=>m.Date===LAST.targetDate&&m.HomeTeam===LAST.h&&m.AwayTeam===LAST.a)){alert('La partita risulta già presente nello storico: non può entrare nel test prospettico.');return}
-  LOG.unshift({...LAST,ver:'V20',predictionId:`${LAST.targetDate}|${LAST.h}|${LAST.a}|${LAST.savedAt}`});saveLog();renderLog();e.target.textContent='Salvato';e.target.disabled=true;
+  LOG.unshift({...LAST,ver:'V26.1',predictionId:`${LAST.targetDate}|${LAST.h}|${LAST.a}|${LAST.savedAt}`});saveLog();renderLog();e.target.textContent='Salvato';e.target.disabled=true;
 });
 $('exportLog').onclick=()=>{
   const payload={schema:1,exportedAt:new Date().toISOString(),source:'Match Analyst prospective log',records:LOG};
@@ -1455,7 +1452,7 @@ $('out').onclick=e=>{
   const b=e.target.closest('.more');
   if(!b)return;
   const open=b.closest('.ou').classList.toggle('all');
-  b.textContent=open?'Mostra solo sopra il 45%':'Mostra tutto';
+  b.textContent=open?'Mostra solo sopra il 65%':'Mostra tutto';
   b.setAttribute('aria-expanded',open);
 };
 
@@ -1469,319 +1466,6 @@ refresh();
 rmStatus();
 try{LOG=JSON.parse(localStorage.getItem(LOG_KEY))||[]}catch(e){}
 renderLog();
-// V7: pulsante superiore apre i pannelli e porta direttamente al selettore file.
-const topImportBtn=document.getElementById('topImportQuotes');
-if(topImportBtn) topImportBtn.addEventListener('click',()=>{
-  const bt=document.getElementById('backtestingSection');
-  const odds=document.getElementById('historicalOddsSection');
-  if(bt) bt.open=true;
-  if(odds) odds.open=true;
-  const picker=document.getElementById('histOddsFiles');
-  if(picker){
-    picker.scrollIntoView({behavior:'smooth',block:'center'});
-    // Il click sul selettore è avviato direttamente dall'azione dell'utente.
-    picker.click();
-  }
-});
-// ==== Archivio quote storiche CSV e backtest ROI bookmaker ====
-const HIST_KEY='serieA_historical_odds_v1';
-let HIST_ODDS=[];
-const HIST_PENDING=new Map();
-try{HIST_ODDS=JSON.parse(localStorage.getItem(HIST_KEY)||'[]')}catch(e){HIST_ODDS=[]}
-const histQueueStatus=()=>{const el=document.getElementById('histOddsQueue');if(el)el.textContent=`File in attesa: ${HIST_PENDING.size}. ${HIST_PENDING.size?([...HIST_PENDING.keys()].join(' · ')):'Tocca Scegli file e seleziona i CSV da importare.'}`};
-$('histOddsFiles').addEventListener('change',e=>{for(const f of [...(e.target.files||[])])HIST_PENDING.set(f.name,f);histQueueStatus();$('histOddsStatus').textContent=HIST_PENDING.size?`${HIST_PENDING.size} CSV selezionati. Ora premi Importa tutti i CSV aggiunti.`:'Nessun file selezionato.'});
-const HIST_BOOKS={B365:'Bet365',BW:'Bet&Win',IW:'Interwetten',PS:'Pinnacle',WH:'William Hill',VC:'VC Bet',LB:'Ladbrokes',SB:'Sportingbet',SJ:'Stan James',GB:'Gamebookers',SO:'Sporting Odds',CB:'Coral',Avg:'Media mercato',Max:'Massima quota'};
-const hNum=v=>{const x=Number(String(v??'').trim().replace(',','.'));return Number.isFinite(x)&&x>1?x:null};
-function hHeaderMap(head){return Object.fromEntries(head.map((x,i)=>[String(x||'').trim(),i]));}
-function hCell(row,map,key){const i=map[key];return i==null?'':String(row[i]??'').trim()}
-function hOddsFor(row,map,prefix){
-  const get=(col)=>hNum(hCell(row,map,col));
-  // Prefer closing odds market-by-market; if a closing cell is blank, fall back to pre-closing.
-  const pick=(closeKey,openKey)=>get(closeKey)||get(openKey);
-  const h=pick(prefix+'CH',prefix+'H'),d=pick(prefix+'CD',prefix+'D'),a=pick(prefix+'CA',prefix+'A');
-  const over=pick(prefix+'C>2.5',prefix+'>2.5'),under=pick(prefix+'C<2.5',prefix+'<2.5');
-  const o={};if(h&&d&&a)o.h2h=[h,d,a];if(over&&under)o.totals=[over,under];
-  const closingH2H=!!(get(prefix+'CH')&&get(prefix+'CD')&&get(prefix+'CA'));
-  const closingTotals=!!(get(prefix+'C>2.5')&&get(prefix+'C<2.5'));
-  return Object.keys(o).length?{name:HIST_BOOKS[prefix]||prefix,...o,source:(closingH2H||closingTotals)?'closing (fallback per mercato)':'pre-closing'}:null;
-}
-function hMatchKey(date,home,away){return `${date}|${teamKey(home)}|${teamKey(away)}`}
-function hImportText(text,filename){
-  const rows=parseCSV(text);if(!rows.length)throw new Error('CSV vuoto');
-  const head=rows.shift().map(x=>String(x||'').trim());
-  for(const c of ['Date','HomeTeam','AwayTeam'])if(!head.includes(c))throw new Error('colonna obbligatoria assente: '+c);
-  const map=hHeaderMap(head),added=[];let skipped=0,withoutOdds=0;
-  const prefixes=Object.keys(HIST_BOOKS);
-  for(const row of rows){
-    if(!row.some(x=>String(x||'').trim()))continue;
-    const date=isoDate(hCell(row,map,'Date')),home=norm(hCell(row,map,'HomeTeam')),away=norm(hCell(row,map,'AwayTeam'));
-    if(!date||!home||!away){skipped++;continue}
-    const match=DB.find(m=>m.Date===date&&teamKey(m.HomeTeam)===teamKey(home)&&teamKey(m.AwayTeam)===teamKey(away));
-    if(!match){skipped++;continue}
-    const books=prefixes.map(k=>hOddsFor(row,map,k)).filter(Boolean);
-    if(!books.length){withoutOdds++;continue}
-    added.push({id:hMatchKey(date,match.HomeTeam,match.AwayTeam),date,season:match.season||'N/D',home:match.HomeTeam,away:match.AwayTeam,books,filename});
-  }
-  return{added,skipped,withoutOdds,total:rows.length};
-}
-function hSave(){try{localStorage.setItem(HIST_KEY,JSON.stringify(HIST_ODDS));return true}catch(e){return false}}
-$('histOddsImport').onclick=async()=>{
-  const files=[...HIST_PENDING.values()];if(!files.length){$('histOddsStatus').textContent='Nessun CSV selezionato. Tocca Scegli file e seleziona i file insieme.';return}
-  let total=0,skip=0,noOdds=0,errs=[];const byId=new Map(HIST_ODDS.map(x=>[x.id,x]));
-  for(const f of files){try{const r=hImportText(await f.text(),f.name);r.added.forEach(x=>byId.set(x.id,x));total+=r.added.length;skip+=r.skipped;noOdds+=r.withoutOdds}catch(e){errs.push(f.name+': '+e.message)}}
-  HIST_ODDS=[...byId.values()].sort((a,b)=>a.date.localeCompare(b.date));const saved=hSave();
-  $('histOddsStatus').textContent=`Importazione: ${files.length} CSV elaborati; ${total} partite aggiunte/aggiornate; archivio abbinato ${HIST_ODDS.length}; ${skip} righe non abbinate al database; ${noOdds} righe senza quote bookmaker.${saved?'':' ATTENZIONE: archivio non salvato nel browser, esporta prima di chiudere.'} ${errs.join(' | ')}`;
-  HIST_PENDING.clear();histQueueStatus();
-};
-$('histOddsClear').onclick=()=>{if(!confirm('Eliminare tutte le quote storiche importate?'))return;HIST_ODDS=[];HIST_PENDING.clear();histQueueStatus();hSave();$('histOddsOut').innerHTML='';$('histOddsStatus').textContent='Archivio quote storiche azzerato.'};
-function hRoiCalc(){
-  const out=$('histOddsOut');if(!HIST_ODDS.length){out.innerHTML='<p class="mut">Importa prima i CSV.</p>';return}
-  if(!BT_RECORDS.length){out.innerHTML='<p class="warn">Prima esegui “Esegui backtest” con “Tutto l’archivio”: servono probabilità generate cronologicamente.</p>';return}
-  const seasonMode=$('roiSeasonFilter')?.value||'complete';
-  const minN=Number($('roiMinBets')?.value||30);
-  const inPeriod=s=>seasonMode==='all'||(seasonMode==='holdout'?s==='2026/27':s!=='2026/27'&&s>='2018/19'&&s<='2025/26');
-  const pred=new Map(BT_RECORDS.map(r=>[r.id,r]));
-  const agg=new Map(),portfolio=new Map();let matched=0,missingPred=0,selectedRows=0,filteredMatches=0;
-  const add=(target,book,season,market,prob,odd,won,matchId)=>{
-    if(!Number.isFinite(prob)||!Number.isFinite(odd)||odd<=1||prob*odd<=1)return null;
-    const key=[book,season,market].join('|'),a=target.get(key)||{book,season,market,n:0,wins:0,stake:0,profit:0};
-    a.n++;a.stake++;a.wins+=won?1:0;a.profit+=won?odd-1:-1;target.set(key,a);
-    return {book,season,market,prob,odd,won,matchId,profit:won?odd-1:-1,ev:prob*odd-1};
-  };
-  for(const m of HIST_ODDS){
-    if(!inPeriod(m.season))continue;
-    filteredMatches++;
-    const r=pred.get(m.id);if(!r){missingPred++;continue}matched++;
-    const candidates={h2h:[],totals:[]};
-    for(const b of m.books){
-      if(b.h2h){const evs=b.h2h.map((o,i)=>r.p[i]*o-1);const ix=evs.indexOf(Math.max(...evs));if(evs[ix]>0){const item=add(agg,b.name,m.season,['1','X','2'][ix],r.p[ix],b.h2h[ix],r.y===ix,m.id);if(item)candidates.h2h.push(item)}}
-      if(b.totals){const ps=[r.over,1-r.over],evs=b.totals.map((o,i)=>ps[i]*o-1);const ix=evs.indexOf(Math.max(...evs));if(evs[ix]>0){const item=add(agg,b.name,m.season,ix===0?'Over 2.5':'Under 2.5',ps[ix],b.totals[ix],ix===0?r.actualOver:!r.actualOver,m.id);if(item)candidates.totals.push(item)}}
-    }
-    // One operational bet per match and market: retain only the bookmaker/side with the highest positive EV.
-    for(const marketKey of ['h2h','totals']){
-      const a=candidates[marketKey];if(!a.length)continue;
-      a.sort((x,y)=>y.ev-x.ev);const x=a[0];
-      const pkey=[m.id,marketKey].join('|'),g=portfolio.get(pkey)||{book:'Migliore quota disponibile',season:m.season,market:marketKey==='h2h'?'1X2 · migliore EV':'Over/Under 2.5 · migliore EV',n:0,wins:0,stake:0,profit:0};
-      g.n++;g.stake++;g.wins+=x.won?1:0;g.profit+=x.profit;portfolio.set(pkey,g);
-    }
-  }
-  const rows=[...agg.values()].sort((a,b)=>(b.profit/b.stake)-(a.profit/a.stake));
-  const all={n:0,stake:0,profit:0,wins:0};rows.forEach(r=>{all.n+=r.n;all.stake+=r.stake;all.profit+=r.profit;all.wins+=r.wins});
-  const port=[...portfolio.values()].reduce((z,r)=>({n:z.n+r.n,stake:z.stake+r.stake,profit:z.profit+r.profit,wins:z.wins+r.wins}),{n:0,stake:0,profit:0,wins:0});
-  const visible=rows.filter(r=>r.n>=minN);
-  const fmtROI=x=>x.stake?(x.profit/x.stake*100).toFixed(2)+'%':'—';
-  const fmtProfit=x=>(x.profit>=0?'+':'')+x.profit.toFixed(2);
-  const table=visible.map(r=>`<tr><td>${esc(r.book)}</td><td>${esc(r.season)}</td><td>${esc(r.market)}</td><td>${r.n}</td><td>${(r.wins/r.n*100).toFixed(1)}%</td><td>${fmtProfit(r)}</td><td>${fmtROI(r)}</td></tr>`).join('');
-  const seasonRows=[...new Set(HIST_ODDS.filter(m=>inPeriod(m.season)).map(m=>m.season))].sort().map(se=>{const ms=HIST_ODDS.filter(m=>m.season===se),pr=ms.filter(m=>pred.has(m.id)).length;return `<tr><td>${esc(se)}</td><td>${ms.length}</td><td>${pr}</td><td>${ms.length-pr}</td></tr>`}).join('');
-  const currentLabel=seasonMode==='complete'?periodLabel():seasonMode==='holdout'?'2026/27 · holdout':'tutte le stagioni importate';
-  const best=visible.filter(r=>r.n>=minN).slice().sort((a,b)=>(b.profit/b.stake)-(a.profit/a.stake)).slice(0,5);
-  const worst=visible.filter(r=>r.n>=minN).slice().sort((a,b)=>(a.profit/a.stake)-(b.profit/b.stake)).slice(0,5);
-  const rankRows=(arr)=>arr.length?arr.map(r=>`<tr><td>${esc(r.book)}</td><td>${esc(r.season)}</td><td>${esc(r.market)}</td><td>${r.n}</td><td>${fmtROI(r)}</td></tr>`).join(''):'<tr><td colspan="5">Nessun gruppo raggiunge il campione minimo.</td></tr>';
-  out.innerHTML=`<div class="panel" style="padding:12px;border:1px solid var(--line);border-radius:12px;margin:12px 0"><h3>Risultato filtrato · ${currentLabel}</h3><div class="grid"><article><h4>ROI bookmaker aggregato</h4><b>${fmtROI(all)}</b><p class="mut">${fmtProfit(all)} unità · ${all.n} puntate</p></article><article><h4>Portafoglio simulato · migliore EV</h4><b>${fmtROI(port)}</b><p class="mut">${fmtProfit(port)} unità · ${port.n} puntate</p></article><article><h4>Partite con previsione</h4><b>${matched}</b><p class="mut">su ${filteredMatches} partite importate nel periodo</p></article></div></div>
-  <p class="mut"><b>Come leggere:</b> “ROI bookmaker aggregato” somma una puntata per bookmaker/mercato/partita e può contare più volte la stessa partita. “Portafoglio simulato” sceglie una sola quota con EV massimo per partita e mercato (massimo due giocate per partita: una 1X2 e una Over/Under). Entrambi usano stake fisso di 1 unità e quote archiviate.</p>
-  <p class="warn"><b>Limite metodologico:</b> le probabilità sono generate walk-forward con parametri fissati ex ante, ma il ROI resta retrospettivo e dipende dalla copertura e dalla qualità delle quote importate. Il confronto storico non equivale a una prova prospettica indipendente né garantisce rendimento. Valutare separatamente 2026/27 e non selezionare strategie sulla base dei soli migliori gruppi storici.</p>
-  <h3>Copertura previsioni per stagione</h3><div class="scroll"><table><tr><th>Stagione</th><th>Quote importate</th><th>Previsioni abbinate</th><th>Senza previsione</th></tr>${seasonRows}</table></div>
-  <h3>Classifica bookmaker / stagione / mercato</h3><p class="mut">Mostrate ${visible.length} righe con almeno ${minN} scommesse; il riepilogo sopra include tutti i campioni.</p><div class="scroll"><table><thead><tr><th>Bookmaker</th><th>Stagione</th><th>Mercato</th><th>Scommesse</th><th>Win%</th><th>Profitto</th><th>ROI</th></tr></thead><tbody>${table||'<tr><td colspan="7">Nessun gruppo raggiunge il campione minimo selezionato.</td></tr>'}</tbody></table></div>
-  <h3>Migliori 5 gruppi · campione minimo ${minN}</h3><div class="scroll"><table><tr><th>Bookmaker</th><th>Stagione</th><th>Mercato</th><th>N</th><th>ROI</th></tr>${rankRows(best)}</table></div>
-  <h3>Peggiori 5 gruppi · campione minimo ${minN}</h3><div class="scroll"><table><tr><th>Bookmaker</th><th>Stagione</th><th>Mercato</th><th>N</th><th>ROI</th></tr>${rankRows(worst)}</table></div>`;
-}
-$('histOddsCalc').onclick=hRoiCalc;
-$('roiSeasonFilter').addEventListener('change',()=>{if(BT_RECORDS.length)hRoiCalc()});
-$('roiMinBets').addEventListener('change',()=>{if(BT_RECORDS.length)hRoiCalc()});
-
-$('histOddsExport').onclick=()=>{
-  const rows=[['Date','Season','HomeTeam','AwayTeam','Bookmaker','Source','1','X','2','Over2.5','Under2.5']];
-  HIST_ODDS.forEach(m=>m.books.forEach(b=>rows.push([m.date,m.season,m.home,m.away,b.name,b.source,...(b.h2h||['','','']),...(b.totals||['',''])])));
-  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv'}));a.download='match_analyst_quote_storiche_abbinate.csv';a.click();URL.revokeObjectURL(a.href);
-};
-function hStatusInit(){if(HIST_ODDS.length)$('histOddsStatus').textContent=`Archivio locale: ${HIST_ODDS.length} partite abbinate. Esegui il backtest e poi “Calcola ROI storico”.`}
-hStatusInit();
-
-// ==== Quote automatiche, storico per bookmaker e valore economico ====
-const QK='serieA_odds_v2';
-let Q={key:'',book:'',auto:true,at:0,events:[],reg:{}};
-try{Q={...Q,...JSON.parse(localStorage.getItem('serieA_odds_v1')||'{}'),...JSON.parse(localStorage.getItem(QK)||'{}')}}catch(e){}
-const qSave=()=>{try{localStorage.setItem(QK,JSON.stringify(Q))}catch(e){alert('Spazio locale non disponibile: esporta il registro CSV.')}};
-const qDay=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const QALIAS={acmilan:'Milan',intermilan:'Inter',internazionale:'Inter',sscnapoli:'Napoli',asroma:'Roma',sslazio:'Lazio',atalantabc:'Atalanta',acffiorentina:'Fiorentina',comocalcio:'Como',acmonza:'Monza',uslecce:'Lecce',hellasverona:'Verona'};
-function qTeam(n){const k=teamKey(n),t=QALIAS[k]||n;return DB.map(m=>m.HomeTeam).find(x=>teamKey(x)===teamKey(t))||null}
-function qOdds(ev,bookKey){
-  const b=(ev.bookmakers||[]).find(x=>x.key===bookKey);if(!b)return{};
-  const o={};
-  for(const mk of b.markets||[])for(const c of mk.outcomes||[]){
-    if(mk.key==='h2h')o[c.name==='Draw'?'qx':c.name===ev.home_team?'q1':'q2']=Number(c.price);
-    if(mk.key==='totals'&&Number(c.point)===2.5)o[c.name==='Over'?'qo':'qu']=Number(c.price);
-  }
-  return o;
-}
-const qResult=r=>DB.find(m=>m.HomeTeam===r.h&&m.AwayTeam===r.a&&String(m.Date).slice(0,10)===r.d);
-const qValidOdds=o=>Object.fromEntries(Object.entries(o||{}).filter(([k,v])=>['q1','qx','q2','qo','qu'].includes(k)&&Number.isFinite(+v)&&+v>1));
-function qRecord(ev,h,a,d){
-  const id=`${d}|${h}|${a}`;
-  if(!Q.reg[id]){
-    const f=v2fit(DB,d,V2);
-    if(!f)return null;
-    const v=v2probs(...v2lambda(f,h,a));
-    Q.reg[id]={id,d,h,a,kick:ev.commence_time,made:new Date().toISOString(),
-      data:DB.filter(m=>m.Date<d).reduce((x,m)=>m.Date>x?m.Date:x,''),p:[...v.p,v.over(2.5)],books:{},statQuotes:[]};
-  }
-  return Q.reg[id];
-}
-function qSync(){
-  const now=Date.now(),seen=new Set();let unknown=0,held=0;
-  for(const ev of [...Q.events].sort((a,b)=>a.commence_time.localeCompare(b.commence_time))){
-    const t=Date.parse(ev.commence_time);if(!Number.isFinite(t)||t<=now||t>now+10*864e5)continue;
-    const h=qTeam(ev.home_team),a=qTeam(ev.away_team);if(!h||!a){unknown++;continue}
-    const first=!seen.has(h)&&!seen.has(a);seen.add(h);seen.add(a);
-    const d=qDay(t),id=`${d}|${h}|${a}`;
-    let r=Q.reg[id];
-    if(!r){if(!first)continue;r=qRecord(ev,h,a,d);if(!r){held++;continue}}
-    r.books ||= {};
-    // Migrazione delle registrazioni precedenti: conserva le prime quote già salvate.
-    if(r.odds&&Object.keys(r.odds).length&&Q.book&&!r.books[Q.book]){
-      r.books[Q.book]={key:Q.book,title:Q.book,opening:qValidOdds(r.odds),latest:qValidOdds(r.odds),history:[],firstAt:r.at||r.made,lastAt:r.at||r.made};
-    }
-    for(const b of ev.bookmakers||[]){
-      const odds=qValidOdds(qOdds(ev,b.key));if(!Object.keys(odds).length)continue;
-      let br=r.books[b.key];
-      if(!br)br=r.books[b.key]={key:b.key,title:b.title||b.key,opening:{},latest:{},history:[],firstAt:null,lastAt:null};
-      br.title=b.title||br.title||b.key;
-      if(!Object.keys(br.opening||{}).length){br.opening={...odds};br.firstAt=new Date().toISOString()}
-      const changed=Object.keys(odds).some(k=>br.latest?.[k]!==odds[k]);
-      if(changed){
-        br.latest={...(br.latest||{}),...odds};br.lastAt=new Date().toISOString();
-        br.history ||= [];br.history.push({at:br.lastAt,odds:{...odds}});
-        if(br.history.length>100)br.history=br.history.slice(-100);
-      }
-    }
-  }
-  qSave();
-  return (held?` ${held} partite in attesa di storico sufficiente.`:'')+(unknown?` ${unknown} eventi con squadre non riconosciute.`:'');
-}
-function qNoVig(odds,keys){
-  const vals=keys.map(k=>Number(odds?.[k]));
-  if(vals.some(v=>!Number.isFinite(v)||v<=1))return null;
-  const inv=vals.map(v=>1/v),sum=inv.reduce((a,b)=>a+b,0);
-  return inv.map(v=>v/sum);
-}
-function qEv(p,odd){return Number.isFinite(p)&&Number.isFinite(+odd)&&+odd>1?(p*(+odd)-1):null}
-function qPct(v){return v==null?'—':`${(v*100).toFixed(1)}%`}
-
-function qRoiSummary(){
-  const totals={n:0,stake:0,profit:0,wins:0,by:{}};
-  const add=(market,prob,odd,won)=>{
-    if(!Number.isFinite(prob)||!Number.isFinite(odd)||odd<=1||prob*odd<=1)return;
-    const profit=won?(odd-1):-1;
-    totals.n++;totals.stake++;totals.profit+=profit;if(won)totals.wins++;
-    const b=totals.by[market]||={n:0,stake:0,profit:0,wins:0};
-    b.n++;b.stake++;b.profit+=profit;if(won)b.wins++;
-  };
-  for(const r of Object.values(Q.reg||{})){
-    const m=qResult(r);if(!m)continue;
-    const res=m.FTHG>m.FTAG?0:m.FTHG===m.FTAG?1:2;
-    for(const [bk,b] of Object.entries(r.books||{})){
-      const o=b.opening||{},p=r.p||[];
-      [['1',p[0],o.q1,res===0],['X',p[1],o.qx,res===1],['2',p[2],o.q2,res===2],
-       ['Over 2.5',p[3],o.qo,m.FTHG+m.FTAG>2.5],['Under 2.5',p[3]==null?null:1-p[3],o.qu,m.FTHG+m.FTAG<2.5]]
-       .forEach(([market,prob,odd,won])=>add(market,prob,Number(odd),won));
-    }
-    const statMap={'Tiri totali':['HS','AS'],'Falli commessi':['HF','AF'],'Cartellini gialli':['HY','AY'],'Tiri in porta':['HST','AST'],'Corner':['HC','AC']};
-    for(const s of r.statQuotes||[]){
-      const cols=statMap[s.market];if(!cols||m[cols[0]]==null||m[cols[1]]==null)continue;
-      const actual=Number(m[cols[0]])+Number(m[cols[1]]),overWon=actual>Number(s.line);
-      add(s.market+' Over '+s.line,s.modelOver,Number(s.over),overWon);
-      add(s.market+' Under '+s.line,s.modelUnder,Number(s.under),!overWon);
-    }
-  }
-  if(!totals.n)return `<article class="panel" style="margin:8px 0;padding:10px"><b>ROI storico del registro quote</b><p class="mut">Non ancora calcolabile: servono pronostici salvati prima del calcio d'inizio, quote di apertura registrate e risultati finali. Le quote storiche precedenti all'attivazione del registro non sono disponibili nell'archivio.</p></article>`;
-  const roi=totals.profit/totals.stake;
-  return `<article class="panel" style="margin:8px 0;padding:10px"><b>ROI del registro prospettico · strategia EV positivo</b><div class="grid"><div><p>Selezioni regolate: <b>${totals.n}</b></p></div><div><p>Profitto: <b>${totals.profit>=0?'+':''}${totals.profit.toFixed(2)} unità</b></p></div><div><p>ROI: <b>${(roi*100).toFixed(1)}%</b></p></div></div><p class="mut">Stake fisso 1 unità per selezione con EV maggiore di zero, utilizzando la prima quota registrata. È un rendimento osservato solo sui record salvati e regolati, non una ricostruzione delle quote storiche dell'intero campionato.</p></article>`;
-}
-
-function qRender(msg){
-  const bookMap=new Map();
-  for(const ev of Q.events||[])for(const b of ev.bookmakers||[])bookMap.set(b.key,b.title||b.key);
-  for(const r of Object.values(Q.reg))for(const [k,b] of Object.entries(r.books||{}))bookMap.set(k,b.title||k);
-  const books=[...bookMap].sort((a,b)=>a[1].localeCompare(b[1]));
-  $('qBook').innerHTML='<option value="">Tutti i bookmaker</option>'+books.map(([k,t])=>`<option value="${esc(k)}"${k===Q.book?' selected':''}>${esc(t)}</option>`).join('');
-  $('qStatus').textContent=(msg?msg+' ':'')+(Q.at?`Ultimo aggiornamento API: ${new Date(Q.at).toLocaleString('it-IT')}.`:'Nessun aggiornamento API.');
-  const rows=[];
-  for(const r of Object.values(Q.reg).sort((a,b)=>b.d.localeCompare(a.d))){
-    const m=qResult(r);
-    for(const [bk,b] of Object.entries(r.books||{})){
-      if(Q.book&&Q.book!==bk)continue;
-      const o=b.latest||{},evs=[qEv(r.p?.[0],o.q1),qEv(r.p?.[1],o.qx),qEv(r.p?.[2],o.q2),qEv(r.p?.[3],o.qo),qEv(1-(r.p?.[3]||0),o.qu)];
-      const vig1=qNoVig(o,['q1','qx','q2']),vigT=qNoVig(o,['qo','qu']);
-      const marketP=vig1?vig1.map(qPct).join(' / '):'—';
-      rows.push(`<article class="panel" style="margin:8px 0;padding:10px">
-        <b>${r.d} · ${esc(r.h)} – ${esc(r.a)}</b><br><span class="mut">Bookmaker: ${esc(b.title||bk)} · previsione ${r.made?new Date(r.made).toLocaleDateString('it-IT'):'—'}</span>
-        <div class="scroll"><table><tr><th>Mercato</th><th>Modello</th><th>Prima quota rilevata</th><th>Ultima quota prepartita rilevata</th><th>EV ultima</th></tr>
-        ${[['1',0,'q1'],['X',1,'qx'],['2',2,'q2'],['Over 2.5',3,'qo'],['Under 2.5',null,'qu']].map(([label,ix,k])=>{const p=ix===null?1-r.p[3]:r.p[ix],op=b.opening?.[k],lp=o[k],v=qEv(p,lp);return `<tr><td>${label}</td><td>${qPct(p)}</td><td>${op?op.toFixed(2):'—'}</td><td>${lp?lp.toFixed(2):'—'}</td><td>${v==null?'—':`${(v*100).toFixed(1)}%`}</td></tr>`}).join('')}
-        </table></div>
-        <small class="mut">Probabilità mercato senza margine (1X2): ${marketP}. Over/Under senza margine: ${vigT?vigT.map(qPct).join(' / '):'—'}. Rilevazioni quote: ${(b.history||[]).length}.</small>
-        ${m?`<p><b>Risultato:</b> ${m.FTHG}-${m.FTAG}</p>`:''}
-        ${(r.statQuotes||[]).filter(s=>!Q.book||s.bookKey===Q.book).map(s=>`<p>Mercato statistico: ${esc(s.market)} ${s.line} · ${esc(s.bookmaker)} · Over ${s.over} / Under ${s.under} · EV ${s.evOver==null?'N/D':qPct(s.evOver)} / ${s.evUnder==null?'N/D':qPct(s.evUnder)}</p>`).join('')}
-      </article>`);
-    }
-  }
-  for(const r of Object.values(Q.reg).sort((a,b)=>b.d.localeCompare(a.d))){
-    if(Object.keys(r.books||{}).length)continue;
-    const manual=(r.statQuotes||[]).filter(s=>!Q.book||s.bookKey===Q.book);
-    if(manual.length)rows.push(`<article class="panel" style="margin:8px 0;padding:10px"><b>${r.d} · ${esc(r.h)} – ${esc(r.a)}</b>${manual.map(s=>`<p>${esc(s.market)} ${s.line} · ${esc(s.bookmaker)} · Over ${s.over} / Under ${s.under} · EV ${s.evOver==null?'N/D':qPct(s.evOver)} / ${s.evUnder==null?'N/D':qPct(s.evUnder)}</p>`).join('')}</article>`);
-  }
-  $('qList').innerHTML=qRoiSummary()+(rows.join('')||'<p class="mut">Registro vuoto per il filtro selezionato.</p>');
-}
-let qBusy=false;
-async function qUpdate(){
-  if(qBusy)return;
-  if(!Q.key){qRender('Inserisci la chiave API.');return}
-  qBusy=true;qRender('Scaricamento quote…');let msg;
-  try{
-    const res=await fetch(`https://api.the-odds-api.com/v4/sports/soccer_italy_serie_a/odds?apiKey=${encodeURIComponent(Q.key)}&regions=eu&markets=h2h,totals&oddsFormat=decimal`);
-    if(!res.ok)throw new Error('errore API '+res.status);
-    const j=await res.json();if(!Array.isArray(j))throw new Error('risposta API inattesa');
-    Q.events=j;Q.at=Date.now();msg='Quote aggiornate.'+qSync();
-  }catch(e){msg=`Aggiornamento non riuscito (${e.message}). Il resto dell'app resta disponibile.`}
-  qBusy=false;qRender(msg);
-}
-$('qKey').value=Q.key;$('qAuto').checked=Q.auto;
-$('qKey').onchange=()=>{Q.key=$('qKey').value.trim();qSave()};
-$('qAuto').onchange=()=>{Q.auto=$('qAuto').checked;qSave()};
-$('qBook').onchange=()=>{Q.book=$('qBook').value;qSave();qRender('Filtro bookmaker aggiornato.')};
-$('qNow').onclick=qUpdate;
-$('go').addEventListener('click',()=>{
-  const ev=Q.events.find(e=>qTeam(e.home_team)===$('home').value&&qTeam(e.away_team)===$('away').value&&Date.parse(e.commence_time)>Date.now());
-  if(ev){const o=qOdds(ev,Q.book||ev.bookmakers?.[0]?.key);for(const k in o)if($(k)&&!$(k).value)$(k).value=o[k]}
-},true);
-$('qExport').onclick=()=>{
-  const n=v=>v==null?'':String(v).replace('.',',');
-  const rows=['Data;Casa;Trasferta;Bookmaker;Prob 1 modello;Prob X modello;Prob 2 modello;Prob Over2.5 modello;Mercato 1 no-vig;Mercato X no-vig;Mercato 2 no-vig;Quota 1 apertura;Quota X apertura;Quota 2 apertura;Quota Over apertura;Quota Under apertura;Quota 1 ultima;Quota X ultima;Quota 2 ultima;Quota Over ultima;Quota Under ultima;EV 1;EV X;EV 2;EV Over;EV Under;Prima rilevazione;Ultima rilevazione;Storico rilevazioni;Previsione creata;Dati fino al;Gol casa;Gol trasferta',
-    ...Object.values(Q.reg).sort((a,b)=>a.d.localeCompare(b.d)).flatMap(r=>Object.entries(r.books||{}).filter(([bk])=>!Q.book||bk===Q.book).map(([bk,b])=>{
-      const o=b.latest||{},op=b.opening||{},nv=qNoVig(o,['q1','qx','q2']),m=qResult(r);
-      const vals=[r.d,r.h,r.a,b.title||bk,...r.p.slice(0,4).map(v=>n((v*100).toFixed(2))),...(nv||[]).map(v=>n((v*100).toFixed(2))),...['q1','qx','q2','qo','qu'].map(k=>n(op[k])),...['q1','qx','q2','qo','qu'].map(k=>n(o[k])),...[[r.p[0],o.q1],[r.p[1],o.qx],[r.p[2],o.q2],[r.p[3],o.qo],[1-r.p[3],o.qu]].map(([p,x])=>{const e=qEv(p,x);return e==null?'':n((e*100).toFixed(2))}),b.firstAt||'',b.lastAt||'',(b.history||[]).map(h=>`${h.at}:${Object.entries(h.odds||{}).map(([k,v])=>k+'='+v).join(',')}`).join('|'),r.made||'',r.data||'',n(m?.FTHG),n(m?.FTAG)];
-      return vals.join(';');
-    })),
-    ...Object.values(Q.reg).flatMap(r=>(r.statQuotes||[]).map(s=>[r.d,r.h,r.a,s.bookmaker,s.market,s.line,n(s.over),n(s.under),s.createdAt||'',s.modelOver==null?'':n((s.modelOver*100).toFixed(2)),s.modelUnder==null?'':n((s.modelUnder*100).toFixed(2)),s.evOver==null?'':n((s.evOver*100).toFixed(2)),s.evUnder==null?'':n((s.evUnder*100).toFixed(2))].join(';')))
-  ];
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/csv'}));a.download='match_analyst_registro_quote.csv';a.click();URL.revokeObjectURL(a.href);
-};
-$('qStatSave').onclick=()=>{
-  const d=$('matchDate').value,h=$('home').value,a=$('away').value,market=$('qStatMarket').value,line=Number($('qStatLine').value),over=Number($('qStatOver').value),under=Number($('qStatUnder').value),bookmaker=$('qStatBook').value.trim();
-  if(!d||!h||!a||h===a||!Number.isFinite(line)||!Number.isFinite(over)||!Number.isFinite(under)||over<=1||under<=1||!bookmaker){alert('Seleziona partita e inserisci linea, entrambe le quote e bookmaker.');return}
-  const id=`${d}|${h}|${a}`;let r=Q.reg[id];
-  if(!r){r={id,d,h,a,made:new Date().toISOString(),data:DB.filter(m=>m.Date<d).reduce((x,m)=>m.Date>x?m.Date:x,''),p:[],books:{},statQuotes:[]};Q.reg[id]=r}
-  const norm=s=>s.toLowerCase().replace(/\s+/g,' ').trim(),key=norm(bookmaker);
-  const marketLine=LAST&&LAST.h===h&&LAST.a===a&&LAST.targetDate===d?LAST.marketProbs?.find(x=>x.market===market)?.lines.find(x=>Math.abs(x.line-line)<0.001):null;
-  const modelOver=marketLine?.over??null,modelUnder=marketLine?.under??(modelOver==null?null:1-modelOver);
-  const evOver=modelOver==null?null:qEv(modelOver,over),evUnder=modelUnder==null?null:qEv(modelUnder,under);
-  r.statQuotes ||= [];r.statQuotes.push({market,line,over,under,bookmaker,bookKey:key,modelOver,modelUnder,evOver,evUnder,createdAt:new Date().toISOString()});
-  qSave();qRender('Quote statistiche registrate.');
-};
-document.addEventListener('change',e=>{if(e.target.type==='file')setTimeout(()=>qRender(qSync()),800)});
-qRender(qSync());
-if(Q.auto&&Q.key&&Date.now()-Q.at>6*36e5)qUpdate();
-
 </script>
 
 
